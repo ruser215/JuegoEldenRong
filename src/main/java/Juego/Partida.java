@@ -24,15 +24,6 @@ public class Partida {
     private static final String USER = "juego";
     private static final String PASSWORD = "juegojuego";
 
-
-
-
-
-
-
-
-
-
     //Metodo como menu principal
     private static void Menu(Personaje p1){
         Scanner sc = new Scanner(System.in);
@@ -104,13 +95,24 @@ public class Partida {
 
     //metodo del menu principal
     private static void MenuPrincipal(){
-        Scanner sc = new Scanner(System.in);
-        System.out.println("Bienvenido a Eldenrong! primeramente registrese o inicie sesion");
-        System.out.println("1-Iniciar se Sesion");
-        System.out.println("2-Registrarse");
-        switch (sc.nextInt()){
+        boolean menuregistro = true;
+        do {
+            Scanner sc = new Scanner(System.in);
+            System.out.println("Bienvenido a Eldenrong! primeramente registrese o inicie sesion");
+            System.out.println("1-Iniciar se Sesion");
+            System.out.println("2-Registrarse");
+            switch (sc.nextInt()) {
+                case 1:
 
-        }
+                    menuregistro = false;
+                    break;
+                case 2:
+                    RegistrarUsuario();
+                    break;
+                default:
+                    System.out.println("Opcion no encontrada");
+            }
+        }while(menuregistro=true);
     }
 
 
@@ -120,7 +122,7 @@ public class Partida {
     private static void RegistrarUsuario(){
         Scanner sc = new Scanner(System.in);
         try(Connection con = DriverManager.getConnection(URLfinal, USER, PASSWORD);){
-            boolean reintentar = false;
+            boolean reintentar = true;
             do{
                 System.out.println("Escriba el nombre de usuario");
                 String usuario = sc.nextLine();
@@ -179,8 +181,9 @@ public class Partida {
                     pre.setString(5,Contrasena1);
                     pre.executeUpdate();
                     System.out.println("Usuario registrado correctamente");
+                    reintentar = false;
                 }
-            }while(reintentar==false);
+            }while(reintentar==true);
         }catch (SQLException e){
             e.printStackTrace();
         }
@@ -501,12 +504,12 @@ public class Partida {
     public static void main(String[] args) {
         //objeto personaje pre creado
         Personaje p1 = new Personaje();
+        //Antes de iniciar el juego Cambiar ip para poder jugaren casa.
+        Partida.Local_Intituto();
         //Tititulo
         Partida.Titulo();
-
-
-
-
+        //Menu Principal
+        Partida.MenuPrincipal();
 
         //Creación de personaje
         Personaje.Crearpj(p1);
