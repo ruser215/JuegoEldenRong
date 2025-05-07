@@ -23,9 +23,23 @@ public class Enemigo {
         this.experiencia = experiencia;
         this.frecuencia=frecuencia;
     }
+    public Enemigo(String nombre, int vidamax, int fuerza, int resistencia,String Descripcion, int frecuencia, int experiencia) {
+        this.vidaact = vidamax;
+        this.nombre = nombre;
+        this.vidamax = vidamax;
+        this.resistencia = resistencia;
+        this.fuerza = fuerza;
+        this.Descripcion = Descripcion;
+        this.experiencia = experiencia;
+        this.frecuencia=frecuencia;
+    }
 
 
     //Metodos
+    public void Equipar(Escudo escudo, Arma arma){
+        this.escudo = escudo;
+        this.arma = arma;
+    }
 
     //Este seusa para la frecuencia de ataque
     public int getFrecuencia() {

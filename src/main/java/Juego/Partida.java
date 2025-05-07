@@ -11,6 +11,15 @@ public class Partida {
     public static boolean quimera = false;                      //texto de la puerta de la quimera
     public static boolean visto_puertas = false;                //texto de las puertas
     public static int cont = 0;
+
+    //Datos para connectarse a base de datos
+    private static final String URLCasa = "jdbc:mysql://192.168.1.92:3306/eldenrong";
+    private static final String URLinsti= "jdbc:mysql://92.185.178.209:3306/eldenrong";
+    private static String URLfinal = "";
+    private static final String USER = "juego";
+    private static final String PASSWORD = "juegojuego";
+
+
     //Metodo como menu principal
     private static void Menu(Personaje p1){
         Scanner sc = new Scanner(System.in);
@@ -59,6 +68,59 @@ public class Partida {
            }
        }
     }
+
+    //Metodo para cambiar entre local e intituto
+    public static void Local_Intituto(){
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Cambio de conexion");
+        System.out.println("1-Local");
+        System.out.println("2-Online");
+        switch (sc.nextInt()){
+            case 1:
+                URLfinal = URLCasa;
+                System.out.println("Se ha cambiado a conexion local de conexion a local");
+                break;
+            case 2:
+                URLfinal = URLinsti;
+                System.out.println("Se ha cambiado a conexion local de conexion a remota");
+                break;
+        }
+    }
+
+
+
+
+
+    //Metodo para crear usuario
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     //Metodo para imprimir el titulo
     public static void Titulo(){
