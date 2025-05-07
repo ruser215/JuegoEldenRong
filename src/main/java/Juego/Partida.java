@@ -1,23 +1,36 @@
 package Juego;
 import Juego.Clases.*;
+
+import java.io.IOException;
+import java.sql.*;
 import java.util.Random;
 import java.util.Scanner;
 
 public class Partida {
+    //Guardar el id de usuario
+    private static int id_usuario = 0;
     private static boolean visto_Texto_Principio = false;       //Texto del inicio
     private static boolean visto_Texto_altar = false;           //texto del altar
     private static boolean visto_Texto_Hoguera = false;         //Texto de la hoguera
-    public static boolean bloqueo = false;                      //bloqueo de el altar y de la hoguera
-    public static boolean quimera = false;                      //texto de la puerta de la quimera
-    public static boolean visto_puertas = false;                //texto de las puertas
-    public static int cont = 0;
+    private static boolean bloqueo = false;                      //bloqueo de el altar y de la hoguera
+    private static boolean quimera = false;                      //texto de la puerta de la quimera
+    private static boolean visto_puertas = false;                //texto de las puertas
+    private static int cont = 0;
 
     //Datos para connectarse a base de datos
     private static final String URLCasa = "jdbc:mysql://192.168.1.92:3306/eldenrong";
     private static final String URLinsti= "jdbc:mysql://92.185.178.209:3306/eldenrong";
-    private static String URLfinal = "";
+    private static String URLfinal = URLCasa;
     private static final String USER = "juego";
     private static final String PASSWORD = "juegojuego";
+
+
+
+
+
+
+
+
 
 
     //Metodo como menu principal
@@ -84,14 +97,111 @@ public class Partida {
                 URLfinal = URLinsti;
                 System.out.println("Se ha cambiado a conexion local de conexion a remota");
                 break;
+            default:
+                System.out.println("Opcion no encontrada");
+        }
+    }
+
+    //metodo del menu principal
+    private static void MenuPrincipal(){
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Bienvenido a Eldenrong! primeramente registrese o inicie sesion");
+        System.out.println("1-Iniciar se Sesion");
+        System.out.println("2-Registrarse");
+        switch (sc.nextInt()){
+
         }
     }
 
 
 
 
-
     //Metodo para crear usuario
+    private static void RegistrarUsuario(){
+        Scanner sc = new Scanner(System.in);
+        try(Connection con = DriverManager.getConnection(URLfinal, USER, PASSWORD);){
+            boolean reintentar = false;
+            do{
+                System.out.println("Escriba el nombre de usuario");
+                String usuario = sc.nextLine();
+                if (BuscarUsuario(usuario)) {
+                    System.out.println("El usuario ya existe");
+                    System.out.println("Desea reintentar? (S/N)");
+                    char respuesta = sc.nextLine().charAt(0);
+                    if (respuesta == 's' || respuesta == 'S') {
+                        reintentar = true;
+                    }else if (respuesta == 'n' || respuesta == 'N'){
+                        reintentar = false;
+                    }else{
+                        System.out.println("Opcion no valida");
+                    }
+                } else {
+                    boolean datoscorrectos = false;
+                    String Nombre;
+                    String Apellido1;
+                    String Apellidos2;
+                    String Contrasena1;
+                    do {
+                        System.out.println("Introduce tu nombre");
+                        Nombre = sc.nextLine();
+                        System.out.println("Introduce tu primer apellido");
+                        Apellido1 = sc.nextLine();
+                        System.out.println("Introduce tu segundo apellido");
+                        Apellidos2 = sc.nextLine();
+                        boolean iguales = false;
+                        do {
+                            System.out.println("Introduce la contraseña");
+                            Contrasena1 = sc.nextLine();
+                            System.out.println("Repite la contraseña");
+                            String Contrasena2 = sc.nextLine();
+                            if (Contrasena1.equals(Contrasena2)) {
+                                iguales = true;
+                            } else {
+                                System.out.println("La contraseña no coincide, intente nuevamente");
+                            }
+                        } while (iguales = false);
+                        System.out.println("Quieres confirmar estos datos? (S/N)");
+                        System.out.println("Usuario: "+usuario+"\nNombre: "+Nombre+"\nApellido1: "+Apellido1+"\nApellido2: "+Apellidos2);
+                        String respuesta = sc.nextLine();
+                        if (respuesta.equals("s") || respuesta.equals("S")) {
+                            datoscorrectos = true;
+                        }else if (respuesta.equals("n") || respuesta.equals("N")){
+                            datoscorrectos = false;
+                        }else{
+                            System.out.println("Opcion no valida");
+                        }
+                    }while(datoscorrectos==false);
+                    PreparedStatement pre = con.prepareStatement("INSERT INTO usuarios (Usuario,Nombre,Apellido1,Apellido2,Clave) values (?,?,?,?,?)");
+                    pre.setString(1,usuario);
+                    pre.setString(2,Nombre);
+                    pre.setString(3,Apellido1);
+                    pre.setString(4,Apellidos2);
+                    pre.setString(5,Contrasena1);
+                    pre.executeUpdate();
+                    System.out.println("Usuario registrado correctamente");
+                }
+            }while(reintentar==false);
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
+
+    //Metodo para buscar usuario
+    private static boolean BuscarUsuario(String Usuario){
+        boolean encontrado = false;
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
+            PreparedStatement pre = con.prepareStatement("SELECT * FROM usuarios WHERE Usuario=?");
+            pre.setString(1,Usuario);
+            ResultSet re = pre.executeQuery();
+            if(re.next()){
+                encontrado = true;
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+        return encontrado;
+    }
+
 
 
 
@@ -391,9 +501,12 @@ public class Partida {
     public static void main(String[] args) {
         //objeto personaje pre creado
         Personaje p1 = new Personaje();
-
         //Tititulo
         Partida.Titulo();
+
+
+
+
 
         //Creación de personaje
         Personaje.Crearpj(p1);
