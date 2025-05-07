@@ -205,6 +205,10 @@ public class Partida {
         return encontrado;
     }
 
+    //Metodo para iniciar sesion
+    private static void IniciarSesion(){
+
+    }
 
 
 
