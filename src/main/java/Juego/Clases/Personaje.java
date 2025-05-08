@@ -1,12 +1,13 @@
 package Juego.Clases;
 import java.util.Random;
 import java.util.Scanner;
+import Juego.Clases.Usuario;
 
 public class Personaje {
     //Atributos
     private Random r = new Random();
     private String nombre, clase;
-    private int vidaMax, vidaAct, fuerza, resistencia, critico;
+    private int vidaMax, vidaAct, fuerza, resistencia, critico, IDpersonaje;
     private int poti = 10;
     private Escudo escudo;
     private Arma arma;
@@ -35,6 +36,8 @@ public class Personaje {
     public int getVida(){
         return vidaAct;
     }
+
+
 
     //Calcula la defensa
     private int Defensatotal(){
@@ -88,7 +91,7 @@ public class Personaje {
     }
 
     //Creacion de personaje
-    public static void Crearpj(Personaje p1){
+    public static void Crearpj(Personaje p1,int IDpj){
         String nombre;
         int selec = 0;
         int CONFIRMAR = 1;
@@ -124,17 +127,17 @@ public class Personaje {
             sc.nextLine();
 
             if (selec == GUERRERO){
-                p1.setPersonaje("Guerrero", nombre, 1000, 15, 20, 15,Escudo.Escudoaleatorio(1),Arma.Armaaleatoria(1));
+                p1.setPersonaje(IDpj,"Guerrero", nombre, 1000, 15, 20, 15,Escudo.Escudoaleatorio(1),Arma.Armaaleatoria(1));
                 System.out.println();
                 System.out.println(p1);
             }
             if (selec == ESPADACHIN){
-                p1.setPersonaje("Espadachin", nombre, 750, 10, 10, 25,Escudo.Escudoaleatorio(1),Arma.Armaaleatoria(1));
+                p1.setPersonaje(IDpj,"Espadachin", nombre, 750, 10, 10, 25,Escudo.Escudoaleatorio(1),Arma.Armaaleatoria(1));
                 System.out.println();
                 System.out.println(p1);
             }
             if (selec == MARGINADO){
-                p1.setPersonaje("Marginado", nombre, 500, 5, 5, 5,Escudo.Escudoaleatorio(1),Arma.Armaaleatoria(1));
+                p1.setPersonaje(IDpj,"Marginado", nombre, 500, 5, 5, 5,Escudo.Escudoaleatorio(1),Arma.Armaaleatoria(1));
                 p1.masexperiencia(700);
                 System.out.println();
                 System.out.println(p1);
@@ -159,6 +162,13 @@ public class Personaje {
                 selec = 0;
             }
         }while (selec < 1||selec > 3);
+
+
+
+
+
+
+
     }
 
     //Barra de vida
@@ -203,8 +213,9 @@ public class Personaje {
     }
 
     //agregar los objetos
-    public void setPersonaje(String clase, String nombre, int vidaMax, int fuerza, int resistencia, int critico, Escudo escudo, Arma arma) {
+    public void setPersonaje(int IDpersonaje, String clase, String nombre, int vidaMax, int fuerza, int resistencia, int critico, Escudo escudo, Arma arma) {
         this.nombre = nombre;
+        this.IDpersonaje = IDpersonaje;
         this.resistencia = resistencia;
         this.fuerza = fuerza;
         this.vidaAct = vidaMax;
@@ -213,6 +224,47 @@ public class Personaje {
         this.critico = critico;
         this.arma = arma;
         this.escudo = escudo;
+    }
+    //getters
+    public String getNombre() {
+        return nombre;
+    }
+
+    public String getClase() {
+        return clase;
+    }
+
+    public int getVidaMax() {
+        return vidaMax;
+    }
+
+    public int getFuerza() {
+        return fuerza;
+    }
+
+    public int getResistencia() {
+        return resistencia;
+    }
+
+    public int getCritico() {
+        return critico;
+    }
+
+    public Escudo getEscudo() {
+        return escudo;
+    }
+
+    public Arma getArma() {
+        return arma;
+    }
+
+    //setters
+    public void setInventarioarmas(Arma[] inventarioarmas) {
+        this.inventarioarmas = inventarioarmas;
+    }
+
+    public void setInventarioescudo(Escudo[] inventarioescudo) {
+        this.inventarioescudo = inventarioescudo;
     }
 
     //Metodo para reiniciar las potis y curarte por completo en la hoguera

@@ -5,8 +5,12 @@ import java.util.Random;
 import java.util.Scanner;
 
 public class Partida {
-    //Guardar el id de usuario
-    private static Usuario jugador;
+    //Guardar el usuario registrado
+    private static Usuario jugador = new Usuario();
+    //Personaje precreado
+    private static Personaje P1;
+    private static int IDpj;
+
     private static boolean visto_Texto_Principio = false;       //Texto del inicio
     private static boolean visto_Texto_altar = false;           //texto del altar
     private static boolean visto_Texto_Hoguera = false;         //Texto de la hoguera
@@ -235,7 +239,29 @@ public class Partida {
     }
 
     //Metodo para Seleccionar o crearpersonaje
-    private static void SeleccionarPersonaje(){}
+    private static void SeleccionarPersonaje(){
+        Scanner sc = new Scanner(System.in);
+        if (Npersonajes() == 0) {
+            System.out.println("Selecciona un opcion");
+            System.out.println("1-Crear personaje");
+            System.out.println("2-Cambiar cuenta");
+            int seleccion = sc.nextInt();
+            sc.nextLine();
+            switch (seleccion) {
+                case 1:
+                    Personaje.Crearpj(P1,);
+                    break;
+                case 2:
+                    
+
+
+            }
+        } else if (Npersonajes()==3) {
+
+        }else{
+
+        }
+    }
 
     //Numero de personajes
     private static int Npersonajes(){
@@ -254,7 +280,22 @@ public class Partida {
         return Npj;
     }
 
-
+    //Subir personaje
+    private static void SubirPersonaje(Personaje p1){
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
+            String sql = "INSERT INTO Pesrsonaje (Nombre,IDusuario,Nombre, Clase, EspadaEquipada, EscudoEquipado) VALUES (?,?,?,?,?,?)";
+            PreparedStatement pre = con.prepareStatement(sql);
+            pre.setInt(1,jugador.getID());
+            pre.setString(2,p1.getNombre());
+            pre.setString(3,p1.getClase());
+            if(p1.getArma()!=null){
+                pre.setint
+            }
+            pre.executeUpdate();
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
 
 
 
@@ -547,8 +588,7 @@ public class Partida {
 
     //Este es donde empieza el juego
     public static void main(String[] args) {
-        //objeto personaje pre creado
-        Personaje p1 = new Personaje();
+
         //Antes de iniciar el juego Cambiar ip para poder jugaren casa.
         Partida.Local_Intituto();
         //Tititulo
@@ -556,11 +596,10 @@ public class Partida {
         //Menu Principal
         Partida.MenuPrincipal();
 
-        //Creación de personaje
-        Personaje.Crearpj(p1);
+
 
         //Menú de acción
-        Partida.Menu(p1);
+        Partida.Menu(P1);
 
     }
 }

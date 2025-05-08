@@ -9,11 +9,22 @@ public class Usuario {
         this.Usuario = Usuario;
     }
 
+    public Usuario() {
+    }
+
     public int getID() {
         return ID;
     }
 
     public String getUsuario() {
         return Usuario;
+    }
+
+    public void setID(int ID) {
+        this.ID = ID;
+    }
+
+    public void setUsuario(String usuario) {
+        Usuario = usuario;
     }
 }
