@@ -299,19 +299,55 @@ public class Partida {
     //Subir personaje
     private static void SubirPersonaje(Personaje p1){
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
-            String sql = "INSERT INTO Pesrsonaje (Nombre,IDusuario,Nombre, Clase, EspadaEquipada, EscudoEquipado) VALUES (?,?,?,?,?,?)";
+            String sql = "INSERT INTO Pesrsonaje (IDusuario,Nombre,Clase,EspadaEquipada,EscudoEquipado) VALUES (?,?,?,?,?,?)";
             PreparedStatement pre = con.prepareStatement(sql);
             pre.setInt(1,jugador.getID());
             pre.setString(2,p1.getNombre());
             pre.setString(3,p1.getClase());
-            if(p1.getArma()!=null){
-                //pre.setInt(4,p1);
-            }
+            pre.setInt(4,p1.getArma().getIDarma());
+            pre.setInt(5,p1.getEscudo().getIDescudo());
             pre.executeUpdate();
         }catch (SQLException e){
             e.printStackTrace();
         }
     }
+
+    private static void CambiarArmasPersonaje(Personaje p1, Usuario usuario){
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
+            if(ExistePersonaje(p1.getIDpersonaje(),usuario.getID())){
+                String sql = "UPDATE personajes SET EspadaEquipada=?, EscudoEquipado=?  WHERE IDpersonaje=?";
+                PreparedStatement pre = con.prepareStatement(sql);
+                pre.setInt(1,p1.getArma().getIDarma());
+                pre.setInt(2,p1.getEscudo().getIDescudo());
+                pre.setInt(3,p1.getIDpersonaje());
+                pre.executeUpdate();
+            }else{
+                System.out.println("No existe el personaje");
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
+
+    //Metodo par comprobar si existe un personaje
+    public static boolean ExistePersonaje(int IDpj, int IDusuario){
+        boolean encontrado = false;
+            try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
+                String sql = "SELECT * FROM personajes where IdPersonaje=? and IDusuario=?";
+                PreparedStatement pre = con.prepareStatement(sql);
+                pre.setInt(1,IDpj);
+                pre.setInt(2,IDusuario);
+                ResultSet re = pre.executeQuery();
+                if(re.next()){
+                    encontrado = true;
+                }
+            }catch (SQLException e){
+                e.printStackTrace();
+            }
+        return encontrado;
+    }
+
+
 
     //Enemigo aleatorio
     public static Enemigo EnemigoAleatorio(int nivel){

@@ -252,6 +252,11 @@ public class Personaje {
         return arma;
     }
 
+    public int getIDpersonaje() {
+        return IDpersonaje;
+    }
+
+
     //setters
     public void setInventarioarmas(Arma[] inventarioarmas) {
         this.inventarioarmas = inventarioarmas;

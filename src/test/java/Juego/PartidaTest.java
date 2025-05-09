@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class PartidaTest {
 
     @Test
-    //test solo para comprobar la conexion con la base de datos
+    //test solo para comprobar la conexion con la base de datos desde casa
     void TestConexionConBaseDeDatos() {
         assertTrue(Partida.ComprobarConexion());
     }

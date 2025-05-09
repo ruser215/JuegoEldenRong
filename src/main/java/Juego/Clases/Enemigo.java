@@ -116,6 +116,11 @@ public class Enemigo {
         return Descripcion;
     }
 
+    //Reequipar Enemigo
+    public void Reequipar(Escudo escudo, Arma arma){
+        this.escudo = escudo;
+        this.arma = arma;
+    }
 
 
 }
