@@ -312,9 +312,9 @@ public class Partida {
         }
     }
 
-    private static void CambiarArmasPersonaje(Personaje p1, Usuario usuario){
+    private static void CambiarArmasPersonaje(Personaje p1){
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
-            if(ExistePersonaje(p1.getIDpersonaje(),usuario.getID())){
+            if(ExistePersonaje(p1.getIDpersonaje(),jugador.getID())){
                 String sql = "UPDATE personajes SET EspadaEquipada=?, EscudoEquipado=?  WHERE IDpersonaje=?";
                 PreparedStatement pre = con.prepareStatement(sql);
                 pre.setInt(1,p1.getArma().getIDarma());
