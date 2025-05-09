@@ -1,9 +1,10 @@
 package Juego.Clases;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Scanner;
 import Juego.Partida;
 
-public class Personaje {
+public class Personaje{
     //Atributos
     private Random r = new Random();
     private String nombre, clase;
@@ -21,6 +22,20 @@ public class Personaje {
     // Constructor
     public Personaje() {
     }
+
+    public Personaje(String nombre, String clase, int vidaMax, int fuerza, int resistencia, int critico, Escudo escudo, Arma arma) {
+        this.nombre = nombre;
+        this.clase = clase;
+        this.vidaMax = vidaMax;
+        this.vidaAct = vidaMax;
+        this.fuerza = fuerza;
+        this.resistencia = resistencia;
+        this.critico = critico;
+        this.arma = arma;
+        this.escudo = escudo;
+    }
+
+
 
     //------------------------------------//
     //              Metodos               //
@@ -91,7 +106,7 @@ public class Personaje {
     }
 
     //Creacion de personaje
-    public static void Crearpj(Personaje p1,int IDpj){
+    public static void Crearpj(Personaje p1){
         Partida p = new Partida();
         String nombre;
         int selec = 0;
@@ -544,5 +559,15 @@ public class Personaje {
         vidaAct = vidaMax;
     }
 
-
+    //metodos para comparar dos personajes
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Personaje)) return false;
+        Personaje personaje = (Personaje) o;
+        return vidaMax == personaje.vidaMax && fuerza == personaje.fuerza && resistencia == personaje.resistencia && critico == personaje.critico && Exp == personaje.Exp && Objects.equals(nombre, personaje.nombre) && Objects.equals(clase, personaje.clase) && Objects.equals(escudo, personaje.escudo) && Objects.equals(arma, personaje.arma);
+    }
+    @Override
+    public int hashCode() {
+        return Objects.hash(nombre, clase, vidaMax, fuerza, resistencia, critico, escudo, arma, Exp);
+    }
 }
