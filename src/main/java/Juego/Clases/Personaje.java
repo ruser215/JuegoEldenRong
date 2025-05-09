@@ -1,7 +1,7 @@
 package Juego.Clases;
 import java.util.Random;
 import java.util.Scanner;
-import Juego.Clases.Usuario;
+import Juego.Partida;
 
 public class Personaje {
     //Atributos
@@ -92,6 +92,7 @@ public class Personaje {
 
     //Creacion de personaje
     public static void Crearpj(Personaje p1,int IDpj){
+        Partida p = new Partida();
         String nombre;
         int selec = 0;
         int CONFIRMAR = 1;
@@ -127,17 +128,17 @@ public class Personaje {
             sc.nextLine();
 
             if (selec == GUERRERO){
-                p1.setPersonaje(IDpj,"Guerrero", nombre, 1000, 15, 20, 15,Escudo.Escudoaleatorio(1),Arma.Armaaleatoria(1));
+                p1.setPersonaje(IDpj,"Guerrero", nombre, 1000, 15, 20, 15, Partida.EscudoAleatorio(1),Partida.ArmaAleatoria(1));
                 System.out.println();
                 System.out.println(p1);
             }
             if (selec == ESPADACHIN){
-                p1.setPersonaje(IDpj,"Espadachin", nombre, 750, 10, 10, 25,Escudo.Escudoaleatorio(1),Arma.Armaaleatoria(1));
+                p1.setPersonaje(IDpj,"Espadachin", nombre, 750, 10, 10, 25,Partida.EscudoAleatorio(1),Partida.ArmaAleatoria(1));
                 System.out.println();
                 System.out.println(p1);
             }
             if (selec == MARGINADO){
-                p1.setPersonaje(IDpj,"Marginado", nombre, 500, 5, 5, 5,Escudo.Escudoaleatorio(1),Arma.Armaaleatoria(1));
+                p1.setPersonaje(IDpj,"Marginado", nombre, 500, 5, 5, 5,Partida.EscudoAleatorio(1),Partida.ArmaAleatoria(1));
                 p1.masexperiencia(700);
                 System.out.println();
                 System.out.println(p1);
@@ -162,13 +163,6 @@ public class Personaje {
                 selec = 0;
             }
         }while (selec < 1||selec > 3);
-
-
-
-
-
-
-
     }
 
     //Barra de vida
@@ -213,9 +207,9 @@ public class Personaje {
     }
 
     //agregar los objetos
-    public void setPersonaje(int IDpersonaje, String clase, String nombre, int vidaMax, int fuerza, int resistencia, int critico, Escudo escudo, Arma arma) {
+    public void setPersonaje(int IDpersonaj, String clase, String nombre, int vidaMax, int fuerza, int resistencia, int critico, Escudo escudo, Arma arma) {
         this.nombre = nombre;
-        this.IDpersonaje = IDpersonaje;
+        this.IDpersonaje = IDpersonaj;
         this.resistencia = resistencia;
         this.fuerza = fuerza;
         this.vidaAct = vidaMax;

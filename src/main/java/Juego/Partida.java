@@ -75,6 +75,22 @@ public class Partida {
        }
     }
 
+    //metodo para Comprobar Conexion
+    public static boolean ComprobarConexion(){
+        boolean resultado = false;
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD);){
+            if(con.isValid(5)){
+                resultado = true;
+            }else{
+                resultado = false;
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+        return resultado;
+    }
+
+
     //Metodo para cambiar entre local e intituto
     public static void Local_Intituto(){
         Scanner sc = new Scanner(System.in);
@@ -249,7 +265,7 @@ public class Partida {
             sc.nextLine();
             switch (seleccion) {
                 case 1:
-                    Personaje.Crearpj(P1,);
+                    Personaje.Crearpj(P1,IDpj);
                     break;
                 case 2:
                     
@@ -289,7 +305,7 @@ public class Partida {
             pre.setString(2,p1.getNombre());
             pre.setString(3,p1.getClase());
             if(p1.getArma()!=null){
-                pre.setint
+                //pre.setInt(4,p1);
             }
             pre.executeUpdate();
         }catch (SQLException e){
@@ -297,29 +313,120 @@ public class Partida {
         }
     }
 
+    //Enemigo aleatorio
+    public static Enemigo EnemigoAleatorio(int nivel){
+        Enemigo enemigo = null;
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD);) {
+            String sql = "SELECT count(*) FROM enemigos WHERE Nivel<=?";
+            PreparedStatement pre = con.prepareStatement(sql);
+            pre.setInt(1,nivel);
+            ResultSet re = pre.executeQuery();
+            int Nenemigo = 0;
+            if(re.next()) {
+                Nenemigo = re.getInt("count(*)");
+            }
+            Random r = new Random();
+            int aleatorio = r.nextInt(Nenemigo)+1;
+            String sql2 = "SELECT * FROM enemigos WHERE Nivel<=?";
+            PreparedStatement pre2 = con.prepareStatement(sql2);
+            pre2.setInt(1,nivel);
+            ResultSet re2 = pre2.executeQuery();
+            int contador = 0; //esto contara hasta llegar a la fila deseada
+            while(re2.next()) {
+                contador++;
+                if(contador == aleatorio) {
+                    enemigo = new Enemigo(
+                            re2.getString("Nombre"),
+                            re2.getInt("Vida"),
+                            re2.getInt("Fuerza"),
+                            re2.getInt("Resistencia"),
+                            re2.getString("Descripcion"),
+                            Partida.EscudoAleatorio(nivel),
+                            Partida.ArmaAleatoria(nivel),
+                            re2.getInt("Frecuencia"),
+                            re2.getInt("Experiencia"));
+                    break;
+                }
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+        return enemigo;
+    }
+    //Escudo aleatorio
+    public static Escudo EscudoAleatorio(int nivel){
+        Escudo escudo = null;
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD);) {
+            String sql = "SELECT count(*) FROM escudos WHERE Nivel<=?";
+            PreparedStatement pre = con.prepareStatement(sql);
+            pre.setInt(1,nivel);
+            ResultSet re = pre.executeQuery();
+            int Nescudos = 0;
+            if(re.next()) {
+                Nescudos = re.getInt("count(*)");
+            }
+            Random r = new Random();
+            int aleatorio = r.nextInt(Nescudos)+1;
+            String sql2 = "SELECT * FROM escudos WHERE Nivel<=?";
+            PreparedStatement pre2 = con.prepareStatement(sql2);
+            pre2.setInt(1,nivel);
+            ResultSet re2 = pre2.executeQuery();
+            int contador = 0;
+            while(re2.next()){
+                contador++;
+                if(contador == aleatorio) {
+                    escudo = new Escudo(
+                            re2.getInt("IDescudo"),
+                            re2.getString("Nombre"),
+                            re2.getInt("Defensa"),
+                            re2.getInt("Experiencia")
+                    );
+                    break;
+                }
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+        return escudo;
+    }
+    //Arma aleatoria
+    public static Arma ArmaAleatoria(int nivel){
+        Arma arma = null;
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
+            String sql = "SELECT count(*) FROM armas WHERE Nivel<=?";
+            PreparedStatement pre = con.prepareStatement(sql);
+            pre.setInt(1,nivel);
+            ResultSet re = pre.executeQuery();
+            int Nespadas=1;
+            if(re.next()) {
+                Nespadas = re.getInt("count(*)");
+            }
+            Random r = new Random();
+            int aleatorio = r.nextInt(Nespadas)+1;
+            String sql2 = "SELECT * FROM armas WHERE Nivel<=?";
+            PreparedStatement pre2 = con.prepareStatement(sql2);
+            pre2.setInt(1,nivel);
+            ResultSet re2 = pre2.executeQuery();
+            int contador = 0;
+            while(re2.next()) {
+                contador++;
+                if(contador == aleatorio) {
+                    arma = new Arma(
+                            re2.getInt("IDArma"),
+                            re2.getString("Nombre"),
+                            re2.getInt("Fuerza"),
+                            re2.getInt("Critico"),
+                            re2.getInt("Experiencia")
+                    );
+                    break;
+                }
+            }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+        return arma;
+    }
 
     //Metodo para imprimir el titulo
     public static void Titulo(){
@@ -487,16 +594,16 @@ public class Partida {
                 sc.nextLine();
                 Partida.cont++;
                 if (opcion==1){
-                    Combate(p1, Enemigo.EnemigoAleatorio(1));// Esta seleciona el combate con la cabra
+                    Combate(p1, EnemigoAleatorio(1));// Esta seleciona el combate con la cabra
                     bloqueo = false;
                 }else if (opcion==2){
-                    Combate(p1, Enemigo.EnemigoAleatorio(2));// Esta seleciona el combate con el leon
+                    Combate(p1, EnemigoAleatorio(2));// Esta seleciona el combate con el leon
                     bloqueo = false;
                 }else if (opcion==3){
-                    Combate(p1, Enemigo.EnemigoAleatorio(3));// Esta seleciona el combate contra el drago
+                    Combate(p1, EnemigoAleatorio(3));// Esta seleciona el combate contra el drago
                     bloqueo = false;
                 }else if (opcion==4&&cont>=10){
-                    Combate(p1, Enemigo.EnemigoAleatorio(4));// Esta selecciona el combate contra la quimera
+                    Combate(p1, EnemigoAleatorio(4));// Esta selecciona el combate contra la quimera
                     bloqueo = false;
                 }else {
                     System.out.println("Opcion no encontrada, intentalo de nuevo");
@@ -588,7 +695,7 @@ public class Partida {
 
     //Este es donde empieza el juego
     public static void main(String[] args) {
-
+        /*
         //Antes de iniciar el juego Cambiar ip para poder jugaren casa.
         Partida.Local_Intituto();
         //Tititulo
@@ -596,10 +703,12 @@ public class Partida {
         //Menu Principal
         Partida.MenuPrincipal();
 
-
-
         //Menú de acción
         Partida.Menu(P1);
+        */
+
+
+
 
     }
 }

@@ -4,14 +4,15 @@ import java.util.Random;
 public class Arma {
     //Atributo
     private String nombre;
-    private int fuerza,critic,exp;
+    private int fuerza,critic,exp, IDarma;
 
     //Constructor
-    public Arma(String nombre, int fuerza, int critic, int exp) {
+    public Arma(int IDarma, String nombre, int fuerza, int critic, int exp) {
         this.fuerza = fuerza;
         this.nombre = nombre;
         this.critic = critic;
         this.exp = exp;
+        this.IDarma = IDarma;
     }
 
     //Getters
@@ -27,6 +28,13 @@ public class Arma {
         return exp;
     }
 
+    public String getNombre() {
+        return nombre;
+    }
+
+    public int getIDarma() {
+        return IDarma;
+    }
 
     //Metodos
 
