@@ -311,15 +311,15 @@ public class Partida {
             e.printStackTrace();
         }
     }
-
+    //Actualiz las armas del personaje en la base de datos
     private static void CambiarArmasPersonaje(Personaje p1){
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
-            if(ExistePersonaje(p1.getIDpersonaje(),jugador.getID())){
+            if(ExistePersonaje(IDpj,jugador.getID())){
                 String sql = "UPDATE personajes SET EspadaEquipada=?, EscudoEquipado=?  WHERE IDpersonaje=?";
                 PreparedStatement pre = con.prepareStatement(sql);
                 pre.setInt(1,p1.getArma().getIDarma());
                 pre.setInt(2,p1.getEscudo().getIDescudo());
-                pre.setInt(3,p1.getIDpersonaje());
+                pre.setInt(3,IDpj);
                 pre.executeUpdate();
             }else{
                 System.out.println("No existe el personaje");

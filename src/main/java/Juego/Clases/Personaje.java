@@ -7,7 +7,7 @@ public class Personaje {
     //Atributos
     private Random r = new Random();
     private String nombre, clase;
-    private int vidaMax, vidaAct, fuerza, resistencia, critico, IDpersonaje;
+    private int vidaMax, vidaAct, fuerza, resistencia, critico;
     private int poti = 10;
     private Escudo escudo;
     private Arma arma;
@@ -128,17 +128,17 @@ public class Personaje {
             sc.nextLine();
 
             if (selec == GUERRERO){
-                p1.setPersonaje(IDpj,"Guerrero", nombre, 1000, 15, 20, 15, Partida.EscudoAleatorio(1),Partida.ArmaAleatoria(1));
+                p1.setPersonaje("Guerrero", nombre, 1000, 15, 20, 15, Partida.EscudoAleatorio(1),Partida.ArmaAleatoria(1));
                 System.out.println();
                 System.out.println(p1);
             }
             if (selec == ESPADACHIN){
-                p1.setPersonaje(IDpj,"Espadachin", nombre, 750, 10, 10, 25,Partida.EscudoAleatorio(1),Partida.ArmaAleatoria(1));
+                p1.setPersonaje("Espadachin", nombre, 750, 10, 10, 25,Partida.EscudoAleatorio(1),Partida.ArmaAleatoria(1));
                 System.out.println();
                 System.out.println(p1);
             }
             if (selec == MARGINADO){
-                p1.setPersonaje(IDpj,"Marginado", nombre, 500, 5, 5, 5,Partida.EscudoAleatorio(1),Partida.ArmaAleatoria(1));
+                p1.setPersonaje("Marginado", nombre, 500, 5, 5, 5,Partida.EscudoAleatorio(1),Partida.ArmaAleatoria(1));
                 p1.masexperiencia(700);
                 System.out.println();
                 System.out.println(p1);
@@ -207,9 +207,8 @@ public class Personaje {
     }
 
     //agregar los objetos
-    public void setPersonaje(int IDpersonaj, String clase, String nombre, int vidaMax, int fuerza, int resistencia, int critico, Escudo escudo, Arma arma) {
+    public void setPersonaje(String clase, String nombre, int vidaMax, int fuerza, int resistencia, int critico, Escudo escudo, Arma arma) {
         this.nombre = nombre;
-        this.IDpersonaje = IDpersonaj;
         this.resistencia = resistencia;
         this.fuerza = fuerza;
         this.vidaAct = vidaMax;
@@ -250,10 +249,6 @@ public class Personaje {
 
     public Arma getArma() {
         return arma;
-    }
-
-    public int getIDpersonaje() {
-        return IDpersonaje;
     }
 
 
