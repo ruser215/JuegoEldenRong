@@ -1,18 +1,18 @@
 package Juego;
 import Juego.Clases.*;
 import java.sql.*;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Random;
 import java.util.Scanner;
 
 public class Partida {
     //Guardar el usuario registrado
     private static Usuario jugador = new Usuario();
+    private static boolean registrado = false;
     //Personaje precreado
-    private static Personaje P1;
-    private static int IDpj;
-    private static Map<Integer, Personaje> personajes = new HashMap<>();
+    private static Personaje P1 = new Personaje();
+    private static int IDpj = 0;
+    private static Integer[] IDpersonajes = new Integer[3];
+    private static Personaje[] personajes = new Personaje[3];
     private static boolean visto_Texto_Principio = false;       //Texto del inicio
     private static boolean visto_Texto_altar = false;           //texto del altar
     private static boolean visto_Texto_Hoguera = false;         //Texto de la hoguera
@@ -31,6 +31,7 @@ public class Partida {
     //Metodo como menu principal
     private static void Menu(Personaje p1){
         Scanner sc = new Scanner(System.in);
+        Titulo();
         if (visto_Texto_Principio==false) {
             System.out.println("""
                     El aire pesado y cargado de misterio envuelve al protagonista mientras despierta en una sala de 
@@ -55,6 +56,7 @@ public class Partida {
            System.out.println("2- Acercarse al altar");
            System.out.println("3- Acercarse a la fogata");
            System.out.println("4- Inventario");
+           System.out.println("5- Salir del juego");
            System.out.println();
            int opcion = sc.nextInt();
            sc.nextLine();
@@ -72,6 +74,11 @@ public class Partida {
                    System.out.println("Esta opcion está bloqueada, primero, ve a las puertas");
                     }break;
                case 4: Menuinventario(p1);break;
+               case 5:
+                   System.out.println("Hasta pronto");
+                   ActualizarPersonajeBaseDatos(P1);
+                   MenuPrincipal();
+                   break;
                default: System.out.println("Opcion no encontrada");break;
            }
        }
@@ -91,80 +98,6 @@ public class Partida {
         }
         return resultado;
     }
-
-
-
-
-
-    //Cargar los personajes del usuario
-    private static void CargarPersonajes(){
-        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD);){
-            String sql = "SELECT * FROM personajes WHERE IDusuario=?";
-            PreparedStatement pre = con.prepareStatement(sql);
-            pre.setInt(1,jugador.getID());
-            ResultSet re = pre.executeQuery();
-            while(re.next()){
-                personajes.put(re.getInt("IDpersonaje"), new Personaje(
-                        re.getString("Clase"),
-                        re.getString("Nombre"),
-                        re.getInt("Vida"),
-                        re.getInt("Fuerza"),
-                        re.getInt("Resistencia"),
-                        re.getInt("Critico"),
-                        BuscarEscudo(re.getInt("EscudoEquipado")),
-                        BuscarArma(re.getInt("EspadaEquipada"))
-                        ));
-            }
-        }catch (SQLException e){
-            e.printStackTrace();
-        }
-    }
-    
-    //Metodo para buscar arma especifica
-    private static Arma BuscarArma(int IDarma) {
-        Arma arma = null;
-        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD);){
-            String sql = "SELECT * FROM armas WHERE IDarma=?";
-            PreparedStatement pre = con.prepareStatement(sql);
-            pre.setInt(1,IDarma);
-            ResultSet re = pre.executeQuery();
-            if(re.next()) {
-                arma = new Arma(
-                        re.getInt("IDarma"),
-                        re.getString("Nombre"),
-                        re.getInt("Fuerza"),
-                        re.getInt("Critico"),
-                        re.getInt("Experiencia")
-                );
-            }
-        }catch (SQLException e){
-            e.printStackTrace();
-        }
-        return arma;
-    }
-
-    //Metodo para buscar Escudo Especifico
-    private static Escudo BuscarEscudo(int IDescudo){
-        Escudo escudo = null;
-        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD);){
-            String sql = "SELECT * FROM escudos WHERE IDescudo=?";
-            PreparedStatement pre = con.prepareStatement(sql);
-            pre.setInt(1,IDescudo);
-            ResultSet re = pre.executeQuery();
-            if(re.next()) {
-                escudo = new Escudo(
-                        re.getInt("IDescudo"),
-                        re.getString("Nombre"),
-                        re.getInt("Defensa"),
-                        re.getInt("Experiencia")
-                );
-            }
-        }catch (SQLException e){
-            e.printStackTrace();
-        }
-        return escudo;
-    }
-
 
     //Metodo para cambiar entre local e intituto
     public static void Local_Intituto(){
@@ -188,7 +121,6 @@ public class Partida {
 
     //metodo del menu principal
     private static void MenuPrincipal(){
-        boolean menuregistro = true;
         do {
             Scanner sc = new Scanner(System.in);
             System.out.println("Bienvenido a Eldenrong! primeramente registrese o inicie sesion");
@@ -196,7 +128,7 @@ public class Partida {
             System.out.println("2-Registrarse");
             switch (sc.nextInt()) {
                 case 1:
-                    menuregistro = IniciarSesion();
+                    IniciarSesion();
                     break;
                 case 2:
                     RegistrarUsuario();
@@ -204,7 +136,7 @@ public class Partida {
                 default:
                     System.out.println("Opcion no encontrada");
             }
-        }while(menuregistro=true);
+        }while(registrado==false);
     }
 
     //Metodo para crear usuario
@@ -313,8 +245,9 @@ public class Partida {
                 ResultSet re = pre.executeQuery();
                 if (re.next()) {
                     if (re.getString("Clave").equals(Contrasena)) {
-                        System.out.println("Bienvenido " + re.getString("Nombre"));
+                        System.out.println("Bienvenido " + re.getString("Usuario"));
                         jugador = new Usuario(re.getInt("IDusuario"), re.getString("Usuario"));
+                        registrado = true;
                     } else {
                         System.out.println("Contrase\u00f1a incorrecta");
                     }
@@ -338,9 +271,9 @@ public class Partida {
             if (Npersonajes() == 0) {
                 CeroPersonajes();
             } else if (Npersonajes() == 3) {
-
+                UnPersonaje();
             } else {
-
+                TresPersonajes();
             }
         }
     }
@@ -354,7 +287,7 @@ public class Partida {
             pre.setInt(1,jugador.getID());
             ResultSet re = pre.executeQuery();
             if(re.next()){
-                Npj = re.getInt("IDusuario");
+                Npj = re.getInt("COUNT(*)");
             }
         }catch (SQLException e){
             e.printStackTrace();
@@ -365,7 +298,7 @@ public class Partida {
     //Subir personaje
     private static void SubirPersonaje(Personaje p1){
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
-            String sql = "INSERT INTO Pesrsonaje (IDusuario,Nombre,Clase,Vida,Fuerza,Resistencia,Critico,EspadaEquipada,EscudoEquipado) VALUES (?,?,?,?,?,?,?,?,?)";
+            String sql = "INSERT INTO personajes (IDusuario,Nombre,Clase,Vida,Fuerza,Resistencia,Critico,EspadaEquipada,EscudoEquipado) VALUES (?,?,?,?,?,?,?,?,?)";
             PreparedStatement pre = con.prepareStatement(sql);
             pre.setInt(1,jugador.getID());
             pre.setString(2,p1.getNombre());
@@ -382,14 +315,19 @@ public class Partida {
         }
     }
     //Actualiz las armas del personaje en la base de datos
-    private static void CambiarArmasPersonajeBaseDatos(Personaje p1){
+    private static void ActualizarPersonajeBaseDatos(Personaje p1)
+    {
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
             if(ExistePersonaje(IDpj,jugador.getID())){
-                String sql = "UPDATE personajes SET EspadaEquipada=?, EscudoEquipado=?  WHERE IDpersonaje=?";
+                String sql = "UPDATE personajes SET Vida=?, Fuerza=?, Resistencia=?, Critico=? ,EspadaEquipada=?, EscudoEquipado=? WHERE IDpersonaje=?";
                 PreparedStatement pre = con.prepareStatement(sql);
-                pre.setInt(1,p1.getArma().getIDarma());
-                pre.setInt(2,p1.getEscudo().getIDescudo());
-                pre.setInt(3,IDpj);
+                pre.setInt(1,p1.getVida());
+                pre.setInt(2,p1.getFuerza());
+                pre.setInt(3,p1.getResistencia());
+                pre.setInt(4,p1.getCritico());
+                pre.setInt(5,p1.getArma().getIDarma());
+                pre.setInt(6,p1.getEscudo().getIDescudo());
+                pre.setInt(7,IDpj);
                 pre.executeUpdate();
             }else{
                 System.out.println("No existe el personaje");
@@ -427,8 +365,9 @@ public class Partida {
         sc.nextLine();
         switch (seleccion) {
             case 1:
-                Personaje.Crearpj(P1);
-                SubirPersonaje(P1);
+                Personaje.Crearpj(P1); //Crear personaje
+                SubirPersonaje(P1); //Subir el personaje
+                Menu(P1); //iniciar la partida
                 break;
             case 2:
                 MenuPrincipal();
@@ -448,24 +387,172 @@ public class Partida {
         sc.nextLine();
         switch (seleccion) {
             case 1:
-                Personaje.Crearpj(P1);
-                SubirPersonaje(P1);
+                Personaje.Crearpj(P1); //crear personaje
+                SubirPersonaje(P1); //subir el personaje
+                Menu(P1); //iniciar la partida
                 break;
             case 2:
-
+                Partida.CargarPersonaje();//Cargar personaje
+                Menu(P1); //iniciar la partida
+                break;
+            case 3:
+                BorrarPersonaje(); //borrar perosnaje
+                MenuPersonaje(registrado);//volver a selecionar las opciones
+                break;
+            case 4:
+                MenuPrincipal();
+                break;
+            default:
+                System.out.println("Opcion no valida");
         }
     }
-    //Opciones seguncantidad de personajes del jugador
+    private static void TresPersonajes(){
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Selecciona un opcion");
+        System.out.println("1-Cargar personaje");
+        System.out.println("2-Eliminar personaje");
+        System.out.println("3-Cambiar Cuenta");
+        int seleccion = sc.nextInt();
+        sc.nextLine();
+        switch (seleccion) {
+            case 1:
+                Partida.CargarPersonaje();//Cargar personaje
+                Menu(P1); //iniciar la partida
+                break;
+            case 2:
+                BorrarPersonaje(); //borrar perosnaje
+                MenuPersonaje(registrado);//volver a selecionar las opciones
+                break;
+            case 3:
+                MenuPrincipal();
+                break;
+            default:
+                System.out.println("Opcion no valida");
+        }
+    }
+    //Opciones segun cantidad de personajes del jugador finalizado
 
+    //Ver personajes
+    private static void Verpersonajes(){
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
+            String sql = "SELECT * FROM personajes WHERE IDusuario=?";
+            PreparedStatement pre = con.prepareStatement(sql);
+            pre.setInt(1,jugador.getID());
+            ResultSet re = pre.executeQuery();
+            int contador = 0;
+            while(re.next()){
+                IDpersonajes[contador] = re.getInt("IDpersonaje");
+                personajes[contador] = new Personaje(
+                        re.getString("Nombre"),
+                        re.getString("Clase"),
+                        re.getInt("Vida"),
+                        re.getInt("Fuerza"),
+                        re.getInt("Resistencia"),
+                        re.getInt("Critico"),
+                        BuscarEscudo(re.getInt("EscudoEquipado")),
+                        BuscarArma(re.getInt("EspadaEquipada"))
+                );
+                contador++;
+            }
+            for(int i = 0; i<IDpersonajes.length; i++){
+                if (IDpersonajes[i]==null || personajes[i]==null) {
+                    System.out.println((i+1)+" - "+"[Hueco vacio]");
+                }else{
+                    System.out.println((i+1)+" - "+" Nombre: "+personajes[i].getNombre()+" Clase: "+personajes[i].getClase());
+                }
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
+    //Cargar personaje
+    private static void CargarPersonaje(){
+        Scanner sc = new Scanner(System.in);
+        boolean aceptado = false;
+        while(aceptado==false) {
+            System.out.println("Selecciona el personaje");
+            Verpersonajes();
+            int personaje = sc.nextInt();
+            sc.nextLine();
+            if (personajes[personaje-1] != null) {
+                IDpj = IDpersonajes[personaje-1];
+                P1 = personajes[personaje-1];
+                aceptado = true;
+
+            }else{
+                System.out.println("Error al seleccionar");
+            }
+        }
+        Menu(P1);
+    }
+    //Borrar personaje
     private static void BorrarPersonaje(){
-
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Selecciona el personaje que quieres borrar");
+        Verpersonajes();
+        int personaje = sc.nextInt();
+        sc.nextLine();
+        if (ExistePersonaje(IDpersonajes[personaje-1],jugador.getID())) {
+            try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
+                String sql = "DELETE FROM personajes WHERE IdPersonaje=?";
+                PreparedStatement pre = con.prepareStatement(sql);
+                pre.setInt(1,IDpersonajes[personaje-1]);
+                pre.executeUpdate();
+            }catch (SQLException e){
+                e.printStackTrace();
+            }
+        }else{
+            System.out.println("No existe el personaje");
+        }
     }
 
 
 
 
+    //Metodo para buscar arma especifica
+    private static Arma BuscarArma(int IDarma) {
+        Arma arma = null;
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD);){
+            String sql = "SELECT * FROM armas WHERE IDarma=?";
+            PreparedStatement pre = con.prepareStatement(sql);
+            pre.setInt(1,IDarma);
+            ResultSet re = pre.executeQuery();
+            if(re.next()) {
+                arma = new Arma(
+                        re.getInt("IDarma"),
+                        re.getString("Nombre"),
+                        re.getInt("Fuerza"),
+                        re.getInt("Critico"),
+                        re.getInt("Experiencia")
+                );
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+        return arma;
+    }
 
-
+    //Metodo para buscar Escudo Especifico
+    private static Escudo BuscarEscudo(int IDescudo){
+        Escudo escudo = null;
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD);){
+            String sql = "SELECT * FROM escudos WHERE IDescudo=?";
+            PreparedStatement pre = con.prepareStatement(sql);
+            pre.setInt(1,IDescudo);
+            ResultSet re = pre.executeQuery();
+            if(re.next()) {
+                escudo = new Escudo(
+                        re.getInt("IDescudo"),
+                        re.getString("Nombre"),
+                        re.getInt("Defensa"),
+                        re.getInt("Experiencia")
+                );
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+        return escudo;
+    }
 
     //Enemigo aleatorio
     public static Enemigo EnemigoAleatorio(int nivel){
@@ -581,6 +668,7 @@ public class Partida {
         }
         return arma;
     }
+
 
     //Metodo para imprimir el titulo
     public static void Titulo(){
@@ -849,17 +937,15 @@ public class Partida {
 
     //Este es donde empieza el juego
     public static void main(String[] args) {
-        /*
-        //Antes de iniciar el juego Cambiar ip para poder jugaren casa.
-        Partida.Local_Intituto();
-        //Tititulo
-        Partida.Titulo();
-        //Menu Principal
-        Partida.MenuPrincipal();
+        //Metodo para cmabiar entre ip local o publica
+        Local_Intituto();
+        //Primer titulo del juego
+        Titulo();
+        //Menu principal
+        MenuPrincipal();
+        //Seleccion del personaje
+        MenuPersonaje(registrado);
 
-        //Menú de acción
-        Partida.Menu(P1);
-        */
 
 
 
