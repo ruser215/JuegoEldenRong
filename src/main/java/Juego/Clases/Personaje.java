@@ -52,7 +52,27 @@ public class Personaje{
         return vidaAct;
     }
 
+    //Metodo para cargar la experiencia
+    public void CargarExperiencia(int xp, int Puntosdemejora, int puntosparasubirnivel){
+        this.Exp = xp;
+        this.Puntosdemejora = Puntosdemejora;
+        this.puntosparasubirnivel = puntosparasubirnivel;
+    }
 
+    //Preguntar experiencia
+    public int PreguntarExperiencia(){
+        return Exp;
+    }
+
+    //Preguntar puntos de mejora
+    public int PreguntarPuntosdemejora(){
+        return Puntosdemejora;
+    }
+
+    //Preguntar puntos para subir nivel
+    public int Preguntarpuntosparasubirnivel(){
+        return puntosparasubirnivel;
+    }
 
     //Calcula la defensa
     private int Defensatotal(){
@@ -134,7 +154,7 @@ public class Personaje{
         }while(c!=CONFIRMAR);
         do {   //Repite la selecion de la clase
             System.out.println();
-            System.out.println("Selecciones una clase");
+            System.out.println("Seleccione una clase");
             System.out.println("1-Guerrero");
             System.out.println("2-Espadachin");
             System.out.println("3-Marginado");

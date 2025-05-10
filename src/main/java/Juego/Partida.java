@@ -13,13 +13,14 @@ public class Partida {
     private static int IDpj = 0;
     private static Integer[] IDpersonajes = new Integer[3];
     private static Personaje[] personajes = new Personaje[3];
-    private static boolean visto_Texto_Principio = false;       //Texto del inicio
-    private static boolean visto_Texto_altar = false;           //texto del altar
-    private static boolean visto_Texto_Hoguera = false;         //Texto de la hoguera
+    //variables de la partida
+    private static boolean visto_Texto_Principio = false;        //Texto del inicio
+    private static boolean visto_Texto_altar = false;            //texto del altar
+    private static boolean visto_Texto_Hoguera = false;          //Texto de la hoguera
     private static boolean bloqueo = false;                      //bloqueo de el altar y de la hoguera
     private static boolean quimera = false;                      //texto de la puerta de la quimera
     private static boolean visto_puertas = false;                //texto de las puertas
-    private static int cont = 0;
+    private static int cont = 0;                                 //Contador de las salas pasadas
 
     //Datos para connectarse a base de datos
     private static final String URLCasa = "jdbc:mysql://192.168.1.92:3306/eldenrong";
@@ -77,6 +78,8 @@ public class Partida {
                case 5:
                    System.out.println("Hasta pronto");
                    ActualizarPersonajeBaseDatos(P1);
+                   GuardarPartida();
+                   ReiniciarVariables();
                    MenuPrincipal();
                    break;
                default: System.out.println("Opcion no encontrada");break;
@@ -124,7 +127,7 @@ public class Partida {
         do {
             Scanner sc = new Scanner(System.in);
             System.out.println("Bienvenido a Eldenrong! primeramente registrese o inicie sesion");
-            System.out.println("1-Iniciar se Sesion");
+            System.out.println("1-Inicio de Sesion");
             System.out.println("2-Registrarse");
             switch (sc.nextInt()) {
                 case 1:
@@ -231,7 +234,7 @@ public class Partida {
     }
 
     //Metodo para iniciar sesion
-    private static boolean IniciarSesion(){
+    private static void IniciarSesion(){
         Scanner sc = new Scanner(System.in);
         System.out.println("Usuario");
         String Usuario = sc.nextLine();
@@ -258,11 +261,7 @@ public class Partida {
         } else {
             System.out.println("Este usuario no existe");
         }
-        if (jugador != null) {
-            return false;
-        }else{
-            return true;
-        }
+        MenuPersonaje(registrado);
     }
 
     //Metodo para Seleccionar o crearpersonaje
@@ -271,9 +270,9 @@ public class Partida {
             if (Npersonajes() == 0) {
                 CeroPersonajes();
             } else if (Npersonajes() == 3) {
-                UnPersonaje();
-            } else {
                 TresPersonajes();
+            } else {
+                UnPersonaje();
             }
         }
     }
@@ -315,11 +314,10 @@ public class Partida {
         }
     }
     //Actualiz las armas del personaje en la base de datos
-    private static void ActualizarPersonajeBaseDatos(Personaje p1)
-    {
+    private static void ActualizarPersonajeBaseDatos(Personaje p1) {
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
             if(ExistePersonaje(IDpj,jugador.getID())){
-                String sql = "UPDATE personajes SET Vida=?, Fuerza=?, Resistencia=?, Critico=? ,EspadaEquipada=?, EscudoEquipado=? WHERE IDpersonaje=?";
+                String sql = "UPDATE personajes SET Vida=?, Fuerza=?, Resistencia=?, Critico=? ,EspadaEquipada=?, EscudoEquipado=?, Experiencia=?, PuntosMejora=?, PuntosParaNivel=? WHERE IDpersonaje=?";
                 PreparedStatement pre = con.prepareStatement(sql);
                 pre.setInt(1,p1.getVida());
                 pre.setInt(2,p1.getFuerza());
@@ -328,6 +326,9 @@ public class Partida {
                 pre.setInt(5,p1.getArma().getIDarma());
                 pre.setInt(6,p1.getEscudo().getIDescudo());
                 pre.setInt(7,IDpj);
+                pre.setInt(8,p1.PreguntarExperiencia());
+                pre.setInt(9,p1.PreguntarPuntosdemejora());
+                pre.setInt(10,p1.Preguntarpuntosparasubirnivel());
                 pre.executeUpdate();
             }else{
                 System.out.println("No existe el personaje");
@@ -335,6 +336,26 @@ public class Partida {
         }catch (SQLException e){
             e.printStackTrace();
         }
+    }
+
+    //Reiniciar variables
+    private static void ReiniciarVariables(){
+        //Guardar el usuario registrado
+        jugador = new Usuario();
+        registrado = false;
+        //Personaje precreado
+        P1 = new Personaje();
+        IDpj = 0;
+        IDpersonajes = new Integer[3];
+        personajes = new Personaje[3];
+        //variables de la partida
+        visto_Texto_Principio = false;        //Texto del inicio
+        visto_Texto_altar = false;            //texto del altar
+        visto_Texto_Hoguera = false;          //Texto de la hoguera
+        bloqueo = false;                      //bloqueo de el altar y de la hoguera
+        quimera = false;                      //texto de la puerta de la quimera
+        visto_puertas = false;                //texto de las puertas
+        cont = 0;
     }
 
     //Metodo par comprobar si existe un personaje
@@ -366,7 +387,8 @@ public class Partida {
         switch (seleccion) {
             case 1:
                 Personaje.Crearpj(P1); //Crear personaje
-                SubirPersonaje(P1); //Subir el personaje
+                SubirPersonaje(P1);//Subir el personaje
+                CrearPartida(); //Inicialaiza la partida en la base de datos
                 Menu(P1); //iniciar la partida
                 break;
             case 2:
@@ -389,6 +411,7 @@ public class Partida {
             case 1:
                 Personaje.Crearpj(P1); //crear personaje
                 SubirPersonaje(P1); //subir el personaje
+                CrearPartida(); //inicializa la partida en la base de datos
                 Menu(P1); //iniciar la partida
                 break;
             case 2:
@@ -452,6 +475,10 @@ public class Partida {
                         BuscarEscudo(re.getInt("EscudoEquipado")),
                         BuscarArma(re.getInt("EspadaEquipada"))
                 );
+                personajes[contador].CargarExperiencia(
+                        re.getInt("Experiencia"),
+                        re.getInt("PuntosMejora"),
+                        re.getInt("PuntosParaNivel"));
                 contador++;
             }
             for(int i = 0; i<IDpersonajes.length; i++){
@@ -472,17 +499,18 @@ public class Partida {
         while(aceptado==false) {
             System.out.println("Selecciona el personaje");
             Verpersonajes();
-            int personaje = sc.nextInt();
+            int personaje = sc.nextInt()-1;
             sc.nextLine();
-            if (personajes[personaje-1] != null) {
-                IDpj = IDpersonajes[personaje-1];
-                P1 = personajes[personaje-1];
+            if (personajes[personaje] != null) {
+                IDpj = IDpersonajes[personaje];
+                P1 = personajes[personaje];
                 aceptado = true;
 
             }else{
                 System.out.println("Error al seleccionar");
             }
         }
+        CargarPartida();
         Menu(P1);
     }
     //Borrar personaje
@@ -501,13 +529,109 @@ public class Partida {
             }catch (SQLException e){
                 e.printStackTrace();
             }
+            for(int i = 0; i<IDpersonajes.length; i++){
+                IDpersonajes[i] = null;
+                personajes[i] = null;
+            }
         }else{
             System.out.println("No existe el personaje");
         }
     }
 
+    //Subir la partida al servidor
+    private static void CrearPartida(){
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
+            String sql = "INSERT INTO partidasguardadas (IDpersonaje, ContadorCombates, Visto_Texto_principio, Visto_Texo_Altar, Visto_Texto_Hoguera, Bloqueo, Quimera, Visto_Puertas) VALUES (?,?,?,?,?,?,?,?)";
+            PreparedStatement pre = con.prepareStatement(sql);
+            pre.setInt(1,IDpj);
+            pre.setInt(2,cont);
+            if (visto_Texto_Principio) {
+                pre.setInt(3,1);
+            }else{
+                pre.setInt(3,0);
+            }
+            if (visto_Texto_altar) {
+                pre.setInt(4,1);
+            }else{
+                pre.setInt(4,0);
+            }
+            if (visto_Texto_Hoguera) {
+                pre.setInt(5,1);
+            }else{
+                pre.setInt(5,0);
+            }
+            if (bloqueo) {
+                pre.setInt(6,1);
+            }else{
+                pre.setInt(6,0);
+            }
+            if (quimera) {
+                pre.setInt(7,1);
+            }else{
+                pre.setInt(7,0);
+            }
+            if(visto_puertas){
+                pre.setInt(8,1);
+            }else{
+                pre.setInt(8,0);
+            }
+            pre.executeUpdate();
 
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
 
+    //Cargar partida
+    private static void CargarPartida(){
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
+            PreparedStatement pre = con.prepareStatement("SELECT * FROM partidasguardadas WHERE IDpersonaje=?");
+            pre.setInt(1,IDpj);
+            ResultSet re = pre.executeQuery();
+            if(re.next()){
+                cont = re.getInt("ContadorCombates");
+                if(re.getInt("Visto_Texto_principio")==1){
+                    visto_Texto_Principio = true;
+                }
+                if(re.getInt("Visto_Texto_Altar")==1){
+                    visto_Texto_altar = true;
+                }
+                if(re.getInt("Visto_Texto_Hoguera")==1){
+                    visto_Texto_Hoguera = true;
+                }
+                if(re.getInt("Bloqueo")==1){
+                    bloqueo = true;
+                }
+                if(re.getInt("Quimera")==1){
+                    quimera = true;
+                }
+                if(re.getInt("Visto_Puertas")==1){
+                    visto_puertas = true;
+                }
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
+
+    //Guardar Partida
+    private static void GuardarPartida(){
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
+            String sql = "UPDATE partidasguardadas SET ContadorCombates=?," +
+                    "Visto_Texto_principio=?, Visto_Texto_Altar=?, Visto_Texto_Hoguera=?, " +
+                    "Bloqueo=?, Quimera=?, Visto_Puertas=? WHERE IDpersonaje=?";
+            PreparedStatement pre = con.prepareStatement(sql);
+            pre.setInt(1,cont);
+            pre.setInt(2,visto_Texto_Principio?1:0);
+            pre.setInt(3,visto_Texto_altar?1:0);
+            pre.setInt(4,visto_Texto_Hoguera?1:0);
+            pre.setInt(5,bloqueo?1:0);
+            pre.setInt(6,quimera?1:0);
+            pre.setInt(7,visto_puertas?1:0);
+            pre.setInt(8,IDpj);
+            pre.executeUpdate();
+        }catch (SQLException e){}
+    }
 
     //Metodo para buscar arma especifica
     private static Arma BuscarArma(int IDarma) {
@@ -834,7 +958,6 @@ public class Partida {
                 System.out.println();
                 opcion = sc.nextInt();// aqui se selecionan las puestas
                 sc.nextLine();
-                Partida.cont++;
                 if (opcion==1){
                     Combate(p1, EnemigoAleatorio(1));// Esta seleciona el combate con la cabra
                     bloqueo = false;
@@ -906,6 +1029,7 @@ public class Partida {
             }
             if (e1.Vidaact()<=0){
                 p1.dropsequipo(e1);
+                cont++;
                 p1.masexperiencia(e1.experiencia());
             }
         }while (e1.Vidaact()>0&&p1.getVida()>0);
@@ -943,12 +1067,6 @@ public class Partida {
         Titulo();
         //Menu principal
         MenuPrincipal();
-        //Seleccion del personaje
-        MenuPersonaje(registrado);
-
-
-
-
 
     }
 }
