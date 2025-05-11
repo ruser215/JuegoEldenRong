@@ -475,6 +475,17 @@ public class Personaje{
         }
     }
 
+    //Dar inventario armas
+    public Arma[] Darinventarioarmas(){
+        return inventarioarmas;
+    }
+
+    //Dar inventario escudos
+    public Escudo[] Darinventarioescudo(){
+        return inventarioescudo;
+    }
+
+
     //Cambiar arma
     public void CambioArmas(){
         Scanner sc = new Scanner(System.in);

@@ -1,6 +1,7 @@
 package Juego;
 import Juego.Clases.*;
 import java.sql.*;
+import java.util.ArrayList;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -57,7 +58,7 @@ public class Partida {
            System.out.println("2- Acercarse al altar");
            System.out.println("3- Acercarse a la fogata");
            System.out.println("4- Inventario");
-           System.out.println("5- Salir del juego");
+           System.out.println("5- Salir del juego y guardar");
            System.out.println();
            int opcion = sc.nextInt();
            sc.nextLine();
@@ -79,6 +80,7 @@ public class Partida {
                    System.out.println("Hasta pronto");
                    ActualizarPersonajeBaseDatos(P1);
                    GuardarPartida();
+                   Subirinventario(P1);
                    ReiniciarVariables();
                    MenuPrincipal();
                    break;
@@ -388,7 +390,6 @@ public class Partida {
             case 1:
                 Personaje.Crearpj(P1); //Crear personaje
                 SubirPersonaje(P1);//Subir el personaje
-                CrearPartida(); //Inicialaiza la partida en la base de datos
                 Menu(P1); //iniciar la partida
                 break;
             case 2:
@@ -411,7 +412,6 @@ public class Partida {
             case 1:
                 Personaje.Crearpj(P1); //crear personaje
                 SubirPersonaje(P1); //subir el personaje
-                CrearPartida(); //inicializa la partida en la base de datos
                 Menu(P1); //iniciar la partida
                 break;
             case 2:
@@ -504,8 +504,8 @@ public class Partida {
             if (personajes[personaje] != null) {
                 IDpj = IDpersonajes[personaje];
                 P1 = personajes[personaje];
+                DescargarInventario(P1);
                 aceptado = true;
-
             }else{
                 System.out.println("Error al seleccionar");
             }
@@ -535,50 +535,6 @@ public class Partida {
             }
         }else{
             System.out.println("No existe el personaje");
-        }
-    }
-
-    //Subir la partida al servidor
-    private static void CrearPartida(){
-        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
-            String sql = "INSERT INTO partidasguardadas (IDpersonaje, ContadorCombates, Visto_Texto_principio, Visto_Texo_Altar, Visto_Texto_Hoguera, Bloqueo, Quimera, Visto_Puertas) VALUES (?,?,?,?,?,?,?,?)";
-            PreparedStatement pre = con.prepareStatement(sql);
-            pre.setInt(1,IDpj);
-            pre.setInt(2,cont);
-            if (visto_Texto_Principio) {
-                pre.setInt(3,1);
-            }else{
-                pre.setInt(3,0);
-            }
-            if (visto_Texto_altar) {
-                pre.setInt(4,1);
-            }else{
-                pre.setInt(4,0);
-            }
-            if (visto_Texto_Hoguera) {
-                pre.setInt(5,1);
-            }else{
-                pre.setInt(5,0);
-            }
-            if (bloqueo) {
-                pre.setInt(6,1);
-            }else{
-                pre.setInt(6,0);
-            }
-            if (quimera) {
-                pre.setInt(7,1);
-            }else{
-                pre.setInt(7,0);
-            }
-            if(visto_puertas){
-                pre.setInt(8,1);
-            }else{
-                pre.setInt(8,0);
-            }
-            pre.executeUpdate();
-
-        }catch (SQLException e){
-            e.printStackTrace();
         }
     }
 
@@ -1058,6 +1014,147 @@ public class Partida {
             }
         }
     }
+
+    //----------------------//
+    // Descargar Inventario //
+    //----------------------//
+
+    //Descargar inventario
+    public static void DescargarInventario(Personaje p1) {
+        DescargarArmas();
+        DescargarEscudos();
+    }
+
+    //Descargar armas
+    public static Arma[] DescargarArmas(){
+        ArrayList<Integer> ids = new ArrayList<>();
+        Arma[] respuesta = new Arma[3];
+            try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
+                PreparedStatement pre = con.prepareStatement("Select * From inventarioArmas WHERE IDPersonaje=?");
+                pre.setInt(1,IDpj);
+                ResultSet re = pre.executeQuery();
+                while (re.next()){
+                    ids.add(re.getInt("IDArma"));
+                }
+                for (int i = 0; i < ids.size(); i++) {
+                    respuesta[i] = BuscarArma(ids.get(i));
+                }
+            }catch (SQLException e){
+                e.printStackTrace();
+            }
+        return respuesta;
+    }
+
+    //Descargar escudos
+    public static Escudo[] DescargarEscudos(){
+        ArrayList<Integer> ids = new ArrayList<>();
+        Escudo[] respuesta = new Escudo[3];
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
+            PreparedStatement pre = con.prepareStatement("Select * From inventarioEscudos WHERE IDPersonaje=?");
+            pre.setInt(1,IDpj);
+            ResultSet re = pre.executeQuery();
+            while (re.next()){
+                ids.add(re.getInt("IDEscudo"));
+            }
+            for (int i = 0; i < ids.size(); i++) {
+                respuesta[i] = BuscarEscudo(ids.get(i));
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+        return respuesta;
+    }
+
+
+    //------------------//
+    // Subir Inventario //
+    //------------------//
+
+    //Subir inventario
+    private static void Subirinventario(Personaje p1) {
+        Eliminarnventarioescudo(p1);
+        EliminarinventarioArmas(p1);
+        Subirinventarioescudo(p1);
+        SubirinventarioArmas(p1);
+    }
+
+    //Subir inventaio armas
+    public static void SubirinventarioArmas(Personaje p1) {
+        Arma[] armas = p1.Darinventarioarmas();
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
+            String sql = "INSERT INTO inventarioarmas (IDPersonaje,IDArma) VALUES (?,?)";
+            PreparedStatement ps = con.prepareStatement(sql);
+            for(Arma a: armas) {
+                if(a!=null) {
+                    ps.setInt(1,IDpj);
+                    ps.setInt(2,a.getIDarma());
+                    ps.executeUpdate();
+                }
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
+
+    //Subir inventario escudos
+    public static void Subirinventarioescudo(Personaje p1) {
+        Escudo[] escudos = p1.Darinventarioescudo();
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
+            String sql = "INSERT INTO inventarioescudos (IDpersonaje, IDEscudos) VALUES (?,?)";
+            PreparedStatement pre = con.prepareStatement(sql);
+            for (Escudo e : escudos) {
+                if (e != null) {
+                    pre.setInt(1, IDpj);
+                    pre.setInt(2, e.getIDescudo());
+                    pre.executeUpdate();
+                }
+            }
+            pre.close();
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
+
+    //Eliminar inventario escudos Servidor
+    public static void Eliminarnventarioescudo(Personaje p1) {
+        Escudo[] escudos = p1.Darinventarioescudo();
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
+            String sql = "DELETE FROM inventarioescudos WHERE IDpersonaje=? AND IDEscudos=?";
+            PreparedStatement pre = con.prepareStatement(sql);
+            for (Escudo e : escudos) {
+                if (e != null) {
+                    pre.setInt(1, IDpj);
+                    pre.setInt(2, e.getIDescudo());
+                    pre.executeUpdate();
+                }
+            }
+            pre.close();
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
+    //Eliminar inventatio armas servidor
+    public static void EliminarinventarioArmas(Personaje p1) {
+        Arma[] armas = p1.Darinventarioarmas();
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
+            String sql = "DELETE FROM inventarioarmas WHERE IDpersonaje=? AND IDArma=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+            for(Arma a: armas) {
+                if(a!=null) {
+                    ps.setInt(1,IDpj);
+                    ps.setInt(2,a.getIDarma());
+                    ps.executeUpdate();
+                }
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
+
+
+
+
+
 
     //Este es donde empieza el juego
     public static void main(String[] args) {
