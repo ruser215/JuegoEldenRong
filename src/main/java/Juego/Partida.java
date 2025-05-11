@@ -390,7 +390,7 @@ public class Partida {
             case 1:
                 Personaje.Crearpj(P1); //Crear personaje
                 SubirPersonaje(P1);//Subir el personaje
-                Menu(P1); //iniciar la partida
+                MenuPersonaje(registrado);
                 break;
             case 2:
                 MenuPrincipal();
@@ -412,7 +412,7 @@ public class Partida {
             case 1:
                 Personaje.Crearpj(P1); //crear personaje
                 SubirPersonaje(P1); //subir el personaje
-                Menu(P1); //iniciar la partida
+                MenuPersonaje(registrado);
                 break;
             case 2:
                 Partida.CargarPersonaje();//Cargar personaje
@@ -1036,7 +1036,7 @@ public class Partida {
                 while (re.next()){
                     ids.add(re.getInt("IDArma"));
                 }
-                for (int i = 0; i < ids.size(); i++) {
+                for (int i = 0; i < Math.max(ids.size(),3); i++) {
                     respuesta[i] = BuscarArma(ids.get(i));
                 }
             }catch (SQLException e){
@@ -1056,7 +1056,7 @@ public class Partida {
             while (re.next()){
                 ids.add(re.getInt("IDEscudo"));
             }
-            for (int i = 0; i < ids.size(); i++) {
+            for (int i = 0; i < Math.max(ids.size(),3); i++) {
                 respuesta[i] = BuscarEscudo(ids.get(i));
             }
         }catch (SQLException e){
@@ -1100,7 +1100,7 @@ public class Partida {
     public static void Subirinventarioescudo(Personaje p1) {
         Escudo[] escudos = p1.Darinventarioescudo();
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
-            String sql = "INSERT INTO inventarioescudos (IDpersonaje, IDEscudos) VALUES (?,?)";
+            String sql = "INSERT INTO inventarioescudos (IDpersonaje, IDEscudo) VALUES (?,?)";
             PreparedStatement pre = con.prepareStatement(sql);
             for (Escudo e : escudos) {
                 if (e != null) {
@@ -1119,7 +1119,7 @@ public class Partida {
     public static void Eliminarnventarioescudo(Personaje p1) {
         Escudo[] escudos = p1.Darinventarioescudo();
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
-            String sql = "DELETE FROM inventarioescudos WHERE IDpersonaje=? AND IDEscudos=?";
+            String sql = "DELETE FROM inventarioescudos WHERE IDpersonaje=? AND IDEscudo=?";
             PreparedStatement pre = con.prepareStatement(sql);
             for (Escudo e : escudos) {
                 if (e != null) {
