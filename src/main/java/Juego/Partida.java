@@ -1021,8 +1021,8 @@ public class Partida {
 
     //Descargar inventario
     public static void DescargarInventario(Personaje p1) {
-        DescargarArmas();
-        DescargarEscudos();
+        P1.setInventarioarmas(DescargarArmas());
+        P1.setInventarioescudo(DescargarEscudos());
     }
 
     //Descargar armas
@@ -1036,7 +1036,7 @@ public class Partida {
                 while (re.next()){
                     ids.add(re.getInt("IDArma"));
                 }
-                for (int i = 0; i < Math.max(ids.size(),3); i++) {
+                for (int i = 0; i < Math.min(ids.size(),3); i++) {
                     respuesta[i] = BuscarArma(ids.get(i));
                 }
             }catch (SQLException e){
@@ -1056,7 +1056,7 @@ public class Partida {
             while (re.next()){
                 ids.add(re.getInt("IDEscudo"));
             }
-            for (int i = 0; i < Math.max(ids.size(),3); i++) {
+            for (int i = 0; i < Math.min(ids.size(),3); i++) {
                 respuesta[i] = BuscarEscudo(ids.get(i));
             }
         }catch (SQLException e){
