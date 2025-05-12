@@ -24,7 +24,7 @@ public class Partida {
     private static int cont = 0;                                 //Contador de las salas pasadas
 
     //Datos para connectarse a base de datos
-    private static final String URLCasa = "jdbc:mysql://192.168.1.92:3306/eldenrong";
+    private static final String URLCasa = "jdbc:mysql://192.168.1.76:3306/eldenrong";
     private static final String URLinsti= "jdbc:mysql://92.185.178.209:3306/eldenrong";
     private static String URLfinal = URLCasa;
     private static final String USER = "juego";
@@ -150,68 +150,71 @@ public class Partida {
         boolean registrado = false;
         try(Connection con = DriverManager.getConnection(URLfinal, USER, PASSWORD);){
             boolean reintentar = true;
-            int cont=0;
+
             do{
-                while(cont<0) {
-                    System.out.println("Escriba el nombre de usuario");
-                    String usuario = sc.nextLine();
-                    if (BuscarUsuario(usuario)) {
-                        System.out.println("El usuario ya existe");
-                        System.out.println("Desea reintentar? (S/N)");
-                        char respuesta = sc.nextLine().charAt(0);
-                        if (respuesta == 's' || respuesta == 'S') {
-                            reintentar = true;
-                        } else if (respuesta == 'n' || respuesta == 'N') {
-                            reintentar = false;
-                        } else {
-                            System.out.println("Opcion no valida");
-                        }
-                    } else {
-                        String Nombre;
-                        String Apellido1;
-                        String Apellidos2;
-                        String Contrasena1;
-                        System.out.println("Introduce tu nombre");
-                        Nombre = sc.nextLine();
-                        System.out.println("Introduce tu primer apellido");
-                        Apellido1 = sc.nextLine();
-                        System.out.println("Introduce tu segundo apellido");
-                        Apellidos2 = sc.nextLine();
-                        boolean iguales = false;
-                        do {
-                            System.out.println("Introduce la contraseña");
-                            Contrasena1 = sc.nextLine();
-                            System.out.println("Repite la contraseña");
-                            String Contrasena2 = sc.nextLine();
-                            if (Contrasena1.equals(Contrasena2)) {
-                                iguales = true;
-                            } else {
-                                System.out.println("La contraseña no coincide, intente nuevamente");
-                            }
-                        } while (iguales = false);
-                        System.out.println("Quieres confirmar estos datos? (S/N)");
-                        cont++;
-                        System.out.println("Usuario: " + usuario + "\nNombre: " + Nombre + "\nApellido1: " + Apellido1 + "\nApellido2: " + Apellidos2);
-                        String respuesta = sc.nextLine();
-                        if (respuesta.equals("s") || respuesta.equals("S")) {
-                            reintentar = true;
-                        } else if (respuesta.equals("n") || respuesta.equals("N")) {
-                            reintentar = false;
-                        } else {
-                            System.out.println("Opcion no valida");
-                        }
-                        PreparedStatement pre = con.prepareStatement("INSERT INTO usuarios (Usuario,Nombre,Apellido1,Apellido2,Clave) values (?,?,?,?,?)");
-                        pre.setString(1, usuario);
-                        pre.setString(2, Nombre);
-                        pre.setString(3, Apellido1);
-                        pre.setString(4, Apellidos2);
-                        pre.setString(5, Contrasena1);
-                        pre.executeUpdate();
-                        System.out.println("Usuario registrado correctamente");
-                        registrado = true;
-                        reintentar = false;
-                    }
-                }
+
+                     System.out.println("Escriba el nombre de usuario");
+                     String usuario = sc.nextLine();
+                     if (BuscarUsuario(usuario)) {
+                         System.out.println("El usuario ya existe");
+                         System.out.println("Desea reintentar? (S/N)");
+                         char respuesta = sc.nextLine().charAt(0);
+                         if (respuesta == 's' || respuesta == 'S') {
+                             reintentar = true;
+                         } else if (respuesta == 'n' || respuesta == 'N') {
+                             reintentar = false;
+                         } else {
+                             System.out.println("Opcion no valida");
+                         }
+                     } else {
+                         String Nombre;
+                         String Apellido1;
+                         String Apellidos2;
+                         String Contrasena1;
+                         System.out.println("Introduce tu nombre");
+                         Nombre = sc.nextLine();
+                         System.out.println("Introduce tu primer apellido");
+                         Apellido1 = sc.nextLine();
+                         System.out.println("Introduce tu segundo apellido");
+                         Apellidos2 = sc.nextLine();
+                         boolean iguales = false;
+                         do {
+                             System.out.println("Introduce la contraseña");
+                             Contrasena1 = sc.nextLine();
+                             System.out.println("Repite la contraseña");
+                             String Contrasena2 = sc.nextLine();
+                             if (Contrasena1.equals(Contrasena2)) {
+                                 iguales = true;
+                             } else {
+                                 System.out.println("La contraseña no coincide, intente nuevamente");
+                             }
+                         } while (iguales = false);
+                         boolean confirmado = false;
+                         do {
+                             System.out.println("Quieres confirmar estos datos? (S/N)");
+                             cont++;
+                             System.out.println("Usuario: " + usuario + "\nNombre: " + Nombre + "\nApellido1: " + Apellido1 + "\nApellido2: " + Apellidos2);
+                             String respuesta = sc.nextLine();
+                             if (respuesta.equals("s") || respuesta.equals("S")) {
+                                 reintentar = true;
+                                 confirmado = true;
+                             } else if (respuesta.equals("n") || respuesta.equals("N")) {
+                                 reintentar = false;
+                             } else {
+                                 System.out.println("Opcion no valida");
+                             }
+                         }while(confirmado==false);
+                         PreparedStatement pre = con.prepareStatement("INSERT INTO usuarios (Usuario,Nombre,Apellido1,Apellido2,Clave) values (?,?,?,?,?)");
+                         pre.setString(1, usuario);
+                         pre.setString(2, Nombre);
+                         pre.setString(3, Apellido1);
+                         pre.setString(4, Apellidos2);
+                         pre.setString(5, Contrasena1);
+                         pre.executeUpdate();
+                         System.out.println("Usuario registrado correctamente");
+                         registrado = true;
+                         reintentar = false;
+                     }
             }while(reintentar==true);
         }catch (SQLException e){
             e.printStackTrace();
@@ -327,10 +330,10 @@ public class Partida {
                 pre.setInt(4,p1.getCritico());
                 pre.setInt(5,p1.getArma().getIDarma());
                 pre.setInt(6,p1.getEscudo().getIDescudo());
-                pre.setInt(7,IDpj);
-                pre.setInt(8,p1.PreguntarExperiencia());
-                pre.setInt(9,p1.PreguntarPuntosdemejora());
-                pre.setInt(10,p1.Preguntarpuntosparasubirnivel());
+                pre.setInt(7,p1.PreguntarExperiencia());
+                pre.setInt(8,p1.PreguntarPuntosdemejora());
+                pre.setInt(9,p1.Preguntarpuntosparasubirnivel());
+                pre.setInt(10,IDpj);
                 pre.executeUpdate();
             }else{
                 System.out.println("No existe el personaje");
@@ -1027,17 +1030,15 @@ public class Partida {
 
     //Descargar armas
     public static Arma[] DescargarArmas(){
-        ArrayList<Integer> ids = new ArrayList<>();
         Arma[] respuesta = new Arma[3];
             try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
                 PreparedStatement pre = con.prepareStatement("Select * From inventarioArmas WHERE IDPersonaje=?");
                 pre.setInt(1,IDpj);
                 ResultSet re = pre.executeQuery();
-                while (re.next()){
-                    ids.add(re.getInt("IDArma"));
-                }
-                for (int i = 0; i < Math.min(ids.size(),3); i++) {
-                    respuesta[i] = BuscarArma(ids.get(i));
+                int contador = 0;
+                while (re.next()) {
+                    respuesta[contador] = BuscarArma(re.getInt("IDArma"));
+                    contador++;
                 }
             }catch (SQLException e){
                 e.printStackTrace();
@@ -1047,17 +1048,15 @@ public class Partida {
 
     //Descargar escudos
     public static Escudo[] DescargarEscudos(){
-        ArrayList<Integer> ids = new ArrayList<>();
         Escudo[] respuesta = new Escudo[3];
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
             PreparedStatement pre = con.prepareStatement("Select * From inventarioEscudos WHERE IDPersonaje=?");
             pre.setInt(1,IDpj);
             ResultSet re = pre.executeQuery();
+            int contador = 0;
             while (re.next()){
-                ids.add(re.getInt("IDEscudo"));
-            }
-            for (int i = 0; i < Math.min(ids.size(),3); i++) {
-                respuesta[i] = BuscarEscudo(ids.get(i));
+                respuesta[contador] = BuscarEscudo(re.getInt("IDEscudo"));
+                contador++;
             }
         }catch (SQLException e){
             e.printStackTrace();
@@ -1119,15 +1118,10 @@ public class Partida {
     public static void Eliminarnventarioescudo(Personaje p1) {
         Escudo[] escudos = p1.Darinventarioescudo();
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
-            String sql = "DELETE FROM inventarioescudos WHERE IDpersonaje=? AND IDEscudo=?";
+            String sql = "DELETE FROM inventarioescudos WHERE IDpersonaje=?";
             PreparedStatement pre = con.prepareStatement(sql);
-            for (Escudo e : escudos) {
-                if (e != null) {
-                    pre.setInt(1, IDpj);
-                    pre.setInt(2, e.getIDescudo());
-                    pre.executeUpdate();
-                }
-            }
+            pre.setInt(1, IDpj);
+            pre.executeUpdate();
             pre.close();
         }catch (SQLException e){
             e.printStackTrace();
@@ -1139,13 +1133,8 @@ public class Partida {
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)) {
             String sql = "DELETE FROM inventarioarmas WHERE IDpersonaje=? AND IDArma=?";
             PreparedStatement ps = con.prepareStatement(sql);
-            for(Arma a: armas) {
-                if(a!=null) {
-                    ps.setInt(1,IDpj);
-                    ps.setInt(2,a.getIDarma());
-                    ps.executeUpdate();
-                }
-            }
+            ps.setInt(1,IDpj);
+            ps.executeUpdate();
         }catch (SQLException e){
             e.printStackTrace();
         }
@@ -1158,6 +1147,7 @@ public class Partida {
 
     //Este es donde empieza el juego
     public static void main(String[] args) {
+
         //Metodo para cmabiar entre ip local o publica
         Local_Intituto();
         //Primer titulo del juego
