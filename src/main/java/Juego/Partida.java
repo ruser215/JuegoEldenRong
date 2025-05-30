@@ -1,6 +1,9 @@
 package Juego;
 import Juego.Clases.*;
+
+import javax.swing.*;
 import java.sql.*;
+import java.time.temporal.JulianFields;
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.Scanner;
@@ -18,9 +21,9 @@ public class Partida {
     private static boolean visto_Texto_Principio = false;        //Texto del inicio
     private static boolean visto_Texto_altar = false;            //texto del altar
     private static boolean visto_Texto_Hoguera = false;          //Texto de la hoguera
+    private static boolean visto_puertas = false;                //texto de las puertas
     private static boolean bloqueo = false;                      //bloqueo de el altar y de la hoguera
     private static boolean quimera = false;                      //texto de la puerta de la quimera
-    private static boolean visto_puertas = false;                //texto de las puertas
     private static int cont = 0;                                 //Contador de las salas pasadas
 
     //Datos para connectarse a base de datos
@@ -29,6 +32,23 @@ public class Partida {
     private static String URLfinal = URLCasa;
     private static final String USER = "juego";
     private static final String PASSWORD = "juegojuego";
+
+    //Variables que necesito
+    public String getURL(){
+        return URLfinal;
+    }
+    public String getUser(){
+        return USER;
+    }
+    public String getPassword(){
+        return PASSWORD;
+    }
+    public void setUsuario(Usuario ayuda){
+        jugador = ayuda;
+    }
+
+
+
 
     //Metodo como menu principal
     private static void Menu(Personaje p1){
@@ -126,7 +146,7 @@ public class Partida {
 
     //metodo del menu principal
     private static void MenuPrincipal(){
-        do {
+
             Scanner sc = new Scanner(System.in);
             System.out.println("Bienvenido a Eldenrong! primeramente registrese o inicie sesion");
             System.out.println("1-Inicio de Sesion");
@@ -141,7 +161,7 @@ public class Partida {
                 default:
                     System.out.println("Opcion no encontrada");
             }
-        }while(registrado==false);
+
     }
 
     //Metodo para crear usuario
@@ -152,7 +172,6 @@ public class Partida {
             boolean reintentar = true;
 
             do{
-
                      System.out.println("Escriba el nombre de usuario");
                      String usuario = sc.nextLine();
                      if (BuscarUsuario(usuario)) {
@@ -237,40 +256,46 @@ public class Partida {
         }
         return encontrado;
     }
+    //Metodo para buscar usuario fuera de la partida
+    public boolean BuscarUsuarioP(String Usuario){
+        boolean encontrado = false;
+        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
+            PreparedStatement pre = con.prepareStatement("SELECT * FROM usuarios WHERE Usuario=?");
+            pre.setString(1,Usuario);
+            ResultSet re = pre.executeQuery();
+            if(re.next()){
+                encontrado = true;
+            }
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+        return encontrado;
+    }
 
     //Metodo para iniciar sesion
     private static void IniciarSesion(){
-        Scanner sc = new Scanner(System.in);
-        System.out.println("Usuario");
-        String Usuario = sc.nextLine();
-        System.out.println("Contrase\u00f1a");
-        String Contrasena = sc.nextLine();
-        if (BuscarUsuario(Usuario)) {
-            try (Connection con = DriverManager.getConnection(URLfinal, USER, PASSWORD);) {
-                String sql = "SELECT * FROM usuarios WHERE Usuario=?";
-                PreparedStatement pre = con.prepareStatement(sql);
-                pre.setString(1, Usuario);
-                ResultSet re = pre.executeQuery();
-                if (re.next()) {
-                    if (re.getString("Clave").equals(Contrasena)) {
-                        System.out.println("Bienvenido " + re.getString("Usuario"));
-                        jugador = new Usuario(re.getInt("IDusuario"), re.getString("Usuario"));
-                        registrado = true;
-                    } else {
-                        System.out.println("Contrase\u00f1a incorrecta");
-                    }
-                }
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
-        } else {
-            System.out.println("Este usuario no existe");
-        }
+        InicioSesion Inicio = new InicioSesion();
+        jugador = Inicio.getUsuario();
+        if(jugador!=null){
+            registrado = true;
+        };
         MenuPersonaje(registrado);
     }
 
     //Metodo para Seleccionar o crearpersonaje
     private static void MenuPersonaje(boolean registrado){
+        if(registrado==true) {
+            if (Npersonajes() == 0) {
+                CeroPersonajes();
+            } else if (Npersonajes() == 3) {
+                TresPersonajes();
+            } else {
+                UnPersonaje();
+            }
+        }
+    }
+    //Metodo para Seleccionar o crearpersonaje
+    public void MenuPersonajeS(boolean registrado){
         if(registrado==true) {
             if (Npersonajes() == 0) {
                 CeroPersonajes();
@@ -765,7 +790,6 @@ public class Partida {
         System.out.println("Pulsa enter para Empezar");
         sc.nextLine();
     }
-
     //Este metodo te permite mejorar el personaje
     public static void Altar(Personaje p1){
         Scanner sc = new Scanner(System.in);
@@ -1141,20 +1165,11 @@ public class Partida {
     }
 
 
-
-
-
-
     //Este es donde empieza el juego
     public static void main(String[] args) {
 
-        //Metodo para cmabiar entre ip local o publica
-        Local_Intituto();
-        //Primer titulo del juego
-        Titulo();
         //Menu principal
         MenuPrincipal();
-
     }
 }
 
