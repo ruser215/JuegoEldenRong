@@ -1,10 +1,7 @@
 package Juego;
 import Juego.Clases.*;
 
-import javax.swing.*;
 import java.sql.*;
-import java.time.temporal.JulianFields;
-import java.util.ArrayList;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -279,21 +276,8 @@ public class Partida {
         if(jugador!=null){
             registrado = true;
         };
-        MenuPersonaje(registrado);
     }
 
-    //Metodo para Seleccionar o crearpersonaje
-    private static void MenuPersonaje(boolean registrado){
-        if(registrado==true) {
-            if (Npersonajes() == 0) {
-                CeroPersonajes();
-            } else if (Npersonajes() == 3) {
-                TresPersonajes();
-            } else {
-                UnPersonaje();
-            }
-        }
-    }
     //Metodo para Seleccionar o crearpersonaje
     public void MenuPersonajeS(boolean registrado){
         if(registrado==true) {
@@ -418,7 +402,7 @@ public class Partida {
             case 1:
                 Personaje.Crearpj(P1); //Crear personaje
                 SubirPersonaje(P1);//Subir el personaje
-                MenuPersonaje(registrado);
+                //MenuPersonaje(registrado);
                 break;
             case 2:
                 MenuPrincipal();
@@ -440,7 +424,7 @@ public class Partida {
             case 1:
                 Personaje.Crearpj(P1); //crear personaje
                 SubirPersonaje(P1); //subir el personaje
-                MenuPersonaje(registrado);
+                //MenuPersonaje(registrado);
                 break;
             case 2:
                 Partida.CargarPersonaje();//Cargar personaje
@@ -448,7 +432,7 @@ public class Partida {
                 break;
             case 3:
                 BorrarPersonaje(); //borrar perosnaje
-                MenuPersonaje(registrado);//volver a selecionar las opciones
+                //MenuPersonaje(registrado);//volver a selecionar las opciones
                 break;
             case 4:
                 MenuPrincipal();
@@ -472,7 +456,7 @@ public class Partida {
                 break;
             case 2:
                 BorrarPersonaje(); //borrar perosnaje
-                MenuPersonaje(registrado);//volver a selecionar las opciones
+                //MenuPersonaje(registrado);//volver a selecionar las opciones
                 break;
             case 3:
                 MenuPrincipal();
