@@ -50,7 +50,7 @@ public class Partida {
     //Metodo como menu principal
     private static void Menu(Personaje p1){
         Scanner sc = new Scanner(System.in);
-        Titulo();
+
         if (visto_Texto_Principio==false) {
             System.out.println("""
                     El aire pesado y cargado de misterio envuelve al protagonista mientras despierta en una sala de 
@@ -271,42 +271,12 @@ public class Partida {
 
     //Metodo para iniciar sesion
     private static void IniciarSesion(){
-        InicioSesion Inicio = new InicioSesion();
-        jugador = Inicio.getUsuario();
-        if(jugador!=null){
-            registrado = true;
-        };
+
     }
 
-    //Metodo para Seleccionar o crearpersonaje
-    public void MenuPersonajeS(boolean registrado){
-        if(registrado==true) {
-            if (Npersonajes() == 0) {
-                CeroPersonajes();
-            } else if (Npersonajes() == 3) {
-                TresPersonajes();
-            } else {
-                UnPersonaje();
-            }
-        }
-    }
 
-    //Numero de personajes
-    private static int Npersonajes(){
-        int Npj = 0;
-        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
-            String sql = "SELECT COUNT(*) FROM personajes where IDusuario=?";
-            PreparedStatement pre = con.prepareStatement(sql);
-            pre.setInt(1,jugador.getID());
-            ResultSet re = pre.executeQuery();
-            if(re.next()){
-                Npj = re.getInt("COUNT(*)");
-            }
-        }catch (SQLException e){
-            e.printStackTrace();
-        }
-        return Npj;
-    }
+
+
 
     //Subir personaje
     private static void SubirPersonaje(Personaje p1){
@@ -390,82 +360,6 @@ public class Partida {
         return encontrado;
     }
 
-    //Opciones seguncantidad de personajes del jugador
-    private static void CeroPersonajes(){
-        Scanner sc = new Scanner(System.in);
-        System.out.println("Selecciona un opcion");
-        System.out.println("1-Crear personaje");
-        System.out.println("2-Cambiar Cuenta");
-        int seleccion = sc.nextInt();
-        sc.nextLine();
-        switch (seleccion) {
-            case 1:
-                Personaje.Crearpj(P1); //Crear personaje
-                SubirPersonaje(P1);//Subir el personaje
-                //MenuPersonaje(registrado);
-                break;
-            case 2:
-                MenuPrincipal();
-                break;
-            default:
-                System.out.println("Opcion no valida");
-        }
-    }
-    private static void UnPersonaje(){
-        Scanner sc = new Scanner(System.in);
-        System.out.println("Selecciona un opcion");
-        System.out.println("1-Crear personaje");
-        System.out.println("2-Cargar personaje");
-        System.out.println("3-Eliminar personaje");
-        System.out.println("4-Cambiar Cuenta");
-        int seleccion = sc.nextInt();
-        sc.nextLine();
-        switch (seleccion) {
-            case 1:
-                Personaje.Crearpj(P1); //crear personaje
-                SubirPersonaje(P1); //subir el personaje
-                //MenuPersonaje(registrado);
-                break;
-            case 2:
-                Partida.CargarPersonaje();//Cargar personaje
-                Menu(P1); //iniciar la partida
-                break;
-            case 3:
-                BorrarPersonaje(); //borrar perosnaje
-                //MenuPersonaje(registrado);//volver a selecionar las opciones
-                break;
-            case 4:
-                MenuPrincipal();
-                break;
-            default:
-                System.out.println("Opcion no valida");
-        }
-    }
-    private static void TresPersonajes(){
-        Scanner sc = new Scanner(System.in);
-        System.out.println("Selecciona un opcion");
-        System.out.println("1-Cargar personaje");
-        System.out.println("2-Eliminar personaje");
-        System.out.println("3-Cambiar Cuenta");
-        int seleccion = sc.nextInt();
-        sc.nextLine();
-        switch (seleccion) {
-            case 1:
-                Partida.CargarPersonaje();//Cargar personaje
-                Menu(P1); //iniciar la partida
-                break;
-            case 2:
-                BorrarPersonaje(); //borrar perosnaje
-                //MenuPersonaje(registrado);//volver a selecionar las opciones
-                break;
-            case 3:
-                MenuPrincipal();
-                break;
-            default:
-                System.out.println("Opcion no valida");
-        }
-    }
-    //Opciones segun cantidad de personajes del jugador finalizado
 
     //Ver personajes
     private static void Verpersonajes(){
@@ -476,6 +370,7 @@ public class Partida {
             ResultSet re = pre.executeQuery();
             int contador = 0;
             while(re.next()){
+               /*
                 IDpersonajes[contador] = re.getInt("IDpersonaje");
                 personajes[contador] = new Personaje(
                         re.getString("Nombre"),
@@ -492,6 +387,8 @@ public class Partida {
                         re.getInt("PuntosMejora"),
                         re.getInt("PuntosParaNivel"));
                 contador++;
+
+                */
             }
             for(int i = 0; i<IDpersonajes.length; i++){
                 if (IDpersonajes[i]==null || personajes[i]==null) {
@@ -762,18 +659,7 @@ public class Partida {
     }
 
 
-    //Metodo para imprimir el titulo
-    public static void Titulo(){
-        Scanner sc = new Scanner(System.in);
-        System.out.println("     ⠉⢻⣿⡟⠛⠛⠻⡇⣀⣀⣀⠀⠀⠀⣀⣀⣀⣀⡀⠀⢀⣀⣀⣀⣀⣀⢀⣀⣀⣀⠀⠀⣀⣀⡀⠀⠀⠀⣀⣀⣀⣀⠀⠀⣀⣀⣀⣀⣀⣀⣀⡀⠀⠀⣀⣀⡀⣠⣴⠶⠛⠛⠲⣶⠐    ");
-        System.out.println("⠀      ⣿⠁⠀⠀⢀⠀⠀⣿⡇⠀⠀⠀⠘⣿⠀⠈⠙⢷⣦⠈⣿⠁⠈⡙⠀⠈⡿⣷⣄⠀⠀⡏⠀⠀⠀⠀⣿⡇⠀⢹⡇⠀⠀⢻⣿⠀⠀⢸⡿⣦⡀⠀⠘⡇⣰⣿⠁⠀⠀⠀⠀⠁⠀    ");
-        System.out.println("       ⣿⠗⠒⠲⢿⠀⠀⣿⠀⠀⠀⠀⠀⣿⠀⠀⠀⢸⣿⠀⣿⠒⠒⡇⠀⠀⡇⠈⠻⣷⡄⡇⠀⠀⠀⠀⣿⡷⢶⣟⠁⠀⠀⢸⣿⠀⠀⢸⡇⠈⢿⣦⡀⡇⣿⣧⠀⠀⠀⠤⣤⣤⠤   ");
-        System.out.println("      ⢀⣿⡄⠀⠀⠀⢀⣀⣿⣇⣀⣀⣞⣰⣿⣀⣀⣠⡾⢋⣠⣿⣄⣀⣠⠆⣠⣇⣀⠀⠈⢿⡇⠀⠀⠀⠀⣿⣇⡈⠻⣧⣀⣀⣸⣿⣀⣀⣸⣇⡀⠀⠙⢿⡇⠘⣿⣦⡀⠀⠀⢸⣿⠀   ");
-        System.out.println("     ⠤⠼⠿⠷⠤⠴⠶⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠁⠀⠈⠙⢛⠓⠒⠚⠛⠁  ");
-        System.out.println();
-        System.out.println("Pulsa enter para Empezar");
-        sc.nextLine();
-    }
+
     //Este metodo te permite mejorar el personaje
     public static void Altar(Personaje p1){
         Scanner sc = new Scanner(System.in);

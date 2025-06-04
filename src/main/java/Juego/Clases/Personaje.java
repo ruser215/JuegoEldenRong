@@ -6,7 +6,6 @@ import Juego.Partida;
 
 public class Personaje{
     //Atributos
-    private Random r = new Random();
     private String nombre, clase;
     private int vidaMax, vidaAct, fuerza, resistencia, critico;
     private int poti = 10;
@@ -17,13 +16,13 @@ public class Personaje{
     private int puntosparasubirnivel = 100; // Se incrementará para que cueste mas subir de nivel
     private Arma[] inventarioarmas = new Arma[3];
     private Escudo[] inventarioescudo = new Escudo[3];
-
+    private int ID;
 
     // Constructor
     public Personaje() {
     }
 
-    public Personaje(String nombre, String clase, int vidaMax, int fuerza, int resistencia, int critico, Escudo escudo, Arma arma) {
+    public Personaje(String nombre, String clase, int vidaMax, int fuerza, int resistencia, int critico, Escudo escudo, Arma arma, int IDpj) {
         this.nombre = nombre;
         this.clase = clase;
         this.vidaMax = vidaMax;
@@ -33,6 +32,7 @@ public class Personaje{
         this.critico = critico;
         this.arma = arma;
         this.escudo = escudo;
+        this.ID = IDpj;
     }
 
 
@@ -57,6 +57,10 @@ public class Personaje{
         this.Exp = xp;
         this.Puntosdemejora = Puntosdemejora;
         this.puntosparasubirnivel = puntosparasubirnivel;
+    }
+    //saber id
+    public int getID(){
+        return ID;
     }
 
     //Preguntar experiencia
@@ -120,6 +124,7 @@ public class Personaje{
 
     // El metodo siguiente dice si es o no critico
     private boolean Sicritico(){
+        Random r = new Random();
         int p = critico + arma.getCritic();
         int c = r.nextInt(101);
         return c <= p;
