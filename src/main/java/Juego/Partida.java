@@ -121,25 +121,6 @@ public class Partida {
         return resultado;
     }
 
-    //Metodo para cambiar entre local e intituto
-    public static void Local_Intituto(){
-        Scanner sc = new Scanner(System.in);
-        System.out.println("Cambio de conexion");
-        System.out.println("1-Local");
-        System.out.println("2-Online");
-        switch (sc.nextInt()){
-            case 1:
-                URLfinal = URLCasa;
-                System.out.println("Se ha cambiado a conexion local de conexion a local");
-                break;
-            case 2:
-                URLfinal = URLinsti;
-                System.out.println("Se ha cambiado a conexion local de conexion a remota");
-                break;
-            default:
-                System.out.println("Opcion no encontrada");
-        }
-    }
 
     //metodo del menu principal
     private static void MenuPrincipal(){
@@ -150,7 +131,7 @@ public class Partida {
             System.out.println("2-Registrarse");
             switch (sc.nextInt()) {
                 case 1:
-                    IniciarSesion();
+
                     break;
                 case 2:
                     RegistrarUsuario();
@@ -253,50 +234,12 @@ public class Partida {
         }
         return encontrado;
     }
-    //Metodo para buscar usuario fuera de la partida
-    public boolean BuscarUsuarioP(String Usuario){
-        boolean encontrado = false;
-        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
-            PreparedStatement pre = con.prepareStatement("SELECT * FROM usuarios WHERE Usuario=?");
-            pre.setString(1,Usuario);
-            ResultSet re = pre.executeQuery();
-            if(re.next()){
-                encontrado = true;
-            }
-        }catch (SQLException e){
-            e.printStackTrace();
-        }
-        return encontrado;
-    }
-
-    //Metodo para iniciar sesion
-    private static void IniciarSesion(){
-
-    }
 
 
 
 
 
-    //Subir personaje
-    private static void SubirPersonaje(Personaje p1){
-        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
-            String sql = "INSERT INTO personajes (IDusuario,Nombre,Clase,Vida,Fuerza,Resistencia,Critico,EspadaEquipada,EscudoEquipado) VALUES (?,?,?,?,?,?,?,?,?)";
-            PreparedStatement pre = con.prepareStatement(sql);
-            pre.setInt(1,jugador.getID());
-            pre.setString(2,p1.getNombre());
-            pre.setString(3,p1.getClase());
-            pre.setInt(4,p1.getVida());
-            pre.setInt(5,p1.getFuerza());
-            pre.setInt(6,p1.getResistencia());
-            pre.setInt(7,p1.getCritico());
-            pre.setInt(8,p1.getArma().getIDarma());
-            pre.setInt(9,p1.getEscudo().getIDescudo());
-            pre.executeUpdate();
-        }catch (SQLException e){
-            e.printStackTrace();
-        }
-    }
+
     //Actualiz las armas del personaje en la base de datos
     private static void ActualizarPersonajeBaseDatos(Personaje p1) {
         try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
@@ -401,83 +344,9 @@ public class Partida {
             e.printStackTrace();
         }
     }
-    //Cargar personaje
-    private static void CargarPersonaje(){
-        Scanner sc = new Scanner(System.in);
-        boolean aceptado = false;
-        while(aceptado==false) {
-            System.out.println("Selecciona el personaje");
-            Verpersonajes();
-            int personaje = sc.nextInt()-1;
-            sc.nextLine();
-            if (personajes[personaje] != null) {
-                IDpj = IDpersonajes[personaje];
-                P1 = personajes[personaje];
-                DescargarInventario(P1);
-                aceptado = true;
-            }else{
-                System.out.println("Error al seleccionar");
-            }
-        }
-        CargarPartida();
-        Menu(P1);
-    }
-    //Borrar personaje
-    private static void BorrarPersonaje(){
-        Scanner sc = new Scanner(System.in);
-        System.out.println("Selecciona el personaje que quieres borrar");
-        Verpersonajes();
-        int personaje = sc.nextInt();
-        sc.nextLine();
-        if (ExistePersonaje(IDpersonajes[personaje-1],jugador.getID())) {
-            try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
-                String sql = "DELETE FROM personajes WHERE IdPersonaje=?";
-                PreparedStatement pre = con.prepareStatement(sql);
-                pre.setInt(1,IDpersonajes[personaje-1]);
-                pre.executeUpdate();
-            }catch (SQLException e){
-                e.printStackTrace();
-            }
-            for(int i = 0; i<IDpersonajes.length; i++){
-                IDpersonajes[i] = null;
-                personajes[i] = null;
-            }
-        }else{
-            System.out.println("No existe el personaje");
-        }
-    }
 
-    //Cargar partida
-    private static void CargarPartida(){
-        try(Connection con = DriverManager.getConnection(URLfinal,USER,PASSWORD)){
-            PreparedStatement pre = con.prepareStatement("SELECT * FROM partidasguardadas WHERE IDpersonaje=?");
-            pre.setInt(1,IDpj);
-            ResultSet re = pre.executeQuery();
-            if(re.next()){
-                cont = re.getInt("ContadorCombates");
-                if(re.getInt("Visto_Texto_principio")==1){
-                    visto_Texto_Principio = true;
-                }
-                if(re.getInt("Visto_Texto_Altar")==1){
-                    visto_Texto_altar = true;
-                }
-                if(re.getInt("Visto_Texto_Hoguera")==1){
-                    visto_Texto_Hoguera = true;
-                }
-                if(re.getInt("Bloqueo")==1){
-                    bloqueo = true;
-                }
-                if(re.getInt("Quimera")==1){
-                    quimera = true;
-                }
-                if(re.getInt("Visto_Puertas")==1){
-                    visto_puertas = true;
-                }
-            }
-        }catch (SQLException e){
-            e.printStackTrace();
-        }
-    }
+
+
 
     //Guardar Partida
     private static void GuardarPartida(){

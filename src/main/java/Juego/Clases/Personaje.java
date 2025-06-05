@@ -35,6 +35,18 @@ public class Personaje{
         this.ID = IDpj;
     }
 
+    public Personaje(String nombre, String clase, int vidaMax, int fuerza, int resistencia, int critico, Escudo escudo, Arma arma) {
+        this.nombre = nombre;
+        this.clase = clase;
+        this.vidaMax = vidaMax;
+        this.vidaAct = vidaMax;
+        this.fuerza = fuerza;
+        this.resistencia = resistencia;
+        this.critico = critico;
+        this.arma = arma;
+        this.escudo = escudo;
+    }
+
 
 
     //------------------------------------//
