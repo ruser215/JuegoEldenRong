@@ -24,10 +24,13 @@ public class PartidaFinal {
     private static Color FondoPanel = new Color(0,0,0, 140);
     private static Color Transparente = new Color(0,0,0,0);
     private static Border borde1 = BorderFactory.createLineBorder(new Color(234, 212, 125),1);
-    private static Border bordetransparente = BorderFactory.createLineBorder(Transparente,1);
+    private static Border bordetransparente(int tamaño){
+        return BorderFactory.createLineBorder(Transparente,tamaño);
+    }
 
-    private static Font verdana = new Font("Verdana", Font.BOLD, 30);
-
+    private static Font verdana(int tamaño){
+        return new Font("Verdana", Font.BOLD, tamaño);
+    };
     //Variables ventana
     private static int ancho = 1080;
     private static int alto = 720;
@@ -46,7 +49,8 @@ public class PartidaFinal {
     private static boolean visto_Texto_altar = false;            //texto del altar
     private static boolean visto_Texto_Hoguera = false;          //Texto de la hoguera
     private static boolean visto_puertas = false;                //texto de las puertas
-    private static boolean bloqueo = false;                      //bloqueo de el altar y de la hoguera
+    private static boolean hoguera = false;                      //bloquea el uso de la hoguera
+    private static boolean altar = false;                        //bloquea el uso del altar
     private static boolean quimera = false;                      //texto de la puerta de la quimera
     private static int cont = 0;                                 //Contador de las salas pasadas
 
@@ -66,7 +70,7 @@ public class PartidaFinal {
     private static String rutapartidas = "src/main/resources/Base de datos/PartidasGuardadas.json";
 
     public static void main(String[] args) {
-        CargarCrearEliminarPersonaje();
+        InicioPrograma();
         General.repaint();
     }
 
@@ -395,48 +399,15 @@ public class PartidaFinal {
                     }
                 }else{
                     LeerPersonajesJSON();
-                    CargarCrearEliminarPersonaje();
                     CargarPartidasJson();
+                    CargarCrearEliminarPersonaje();
                 }
             }
         });
     }
 
     private static void CargarCrearEliminarPersonaje(){
-        personajes.add(new Personaje(
-                "Firuais",
-                "firulais",
-                10,
-                10,
-                10,
-                10,
-                new Escudo(10,"jose",10,19),
-                new Arma(10,"asde",123,123,12)
-        ));
-        personajes.add(new Personaje(
-                        "joset",
-                        "joset",
-                        10,
-                        10,
-                        10,
-                        10,
-                        new Escudo(10,"jose",10,19),
-                        new Arma(10,"asde",123,123,12)
-                )
-
-        );
-        personajes.add(new Personaje(
-                "tululu",
-                "talel",
-                10,
-                10,
-                10,
-                10,
-                new Escudo(10,"jose",10,19),
-                new Arma(10,"asde",123,123,12)
-        ));
-
-        int Npersonajes = 1; //personajes.size();
+        int Npersonajes = personajes.size();
         LimpiarVentana(limpiar);
 
         CrearVentana("src/main/resources/Imagenes/PortadaSelecionPersonajes.jpeg");
@@ -493,6 +464,74 @@ public class PartidaFinal {
             pj1.setBackground(FondoTextos);
             panel.add(pj1);
 
+            //caracteristicas personaje
+            PartidaGuardada ayuda31 = PartidaEspecifica(personajes.get(0));
+            JLabel Nombre31 = new JLabel(personajes.get(0).getNombre());
+            Nombre31.setBounds(60,10,200,25);
+            Nombre31.setFont(verdana(20));
+            Nombre31.setForeground(amarillo);
+            pj1.add(Nombre31);
+
+
+            JLabel ClaseTexto31 = new JLabel("Clase:");
+            ClaseTexto31.setBounds(40,40,200,20);
+            ClaseTexto31.setFont(verdana(15));
+            ClaseTexto31.setForeground(amarillo);
+            pj1.add(ClaseTexto31);
+
+            JLabel ClaseNumero31 = new JLabel(personajes.get(0).getClase());
+            ClaseNumero31.setBounds(90,40,200,20);
+            ClaseNumero31.setFont(verdana(15));
+            ClaseNumero31.setForeground(amarillo);
+            pj1.add(ClaseNumero31);
+
+            JLabel PuertasTexto31 = new JLabel("Puertas pasadas:");
+            PuertasTexto31.setBounds(25,65,200,20);
+            PuertasTexto31.setFont(verdana(15));
+            PuertasTexto31.setForeground(amarillo);
+            pj1.add(PuertasTexto31);
+
+            JLabel PuertasNumero31 = new JLabel(String.valueOf(ayuda31.ContadorComabates()));
+            PuertasNumero31.setBounds(155,65,200,20);
+            PuertasNumero31.setFont(verdana(15));
+            PuertasNumero31.setForeground(amarillo);
+            pj1.add(PuertasNumero31);
+
+            //Botones
+
+            JButton Cargar31 = new JButton("Cargar");
+            Cargar31.setBounds(230,20,110,20);
+            Cargar31.setBackground(amarillo);
+            Cargar31.setFont(verdana(20));
+            pj1.add(Cargar31);
+
+            JButton Eliminar31 = new JButton("Eliminar");
+            Eliminar31.setBounds(230,60,110,20);
+            Eliminar31.setBackground(amarillo);
+            Eliminar31.setFont(verdana(18));
+            pj1.add(Eliminar31);
+
+            Eliminar31.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    BorrarPersonajeSQL(0);
+                    CargarPersonajesJugadorSQL();
+                    GuardarPersonajesJSON();
+                    CargarPartidasJugadorSQL();
+                    GuardarPartidasJson();
+                    CargarCrearEliminarPersonaje();
+                }
+            });
+
+            Cargar31.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    Cargarpartidaenlasvariables(PartidaEspecifica(personajes.get(0)));
+                }
+            });
+
+
+
 
             //Personaje 2
             JPanel pj2 = new JPanel();
@@ -501,12 +540,146 @@ public class PartidaFinal {
             pj2.setBorder(borde1);
             panel.add(pj2);
 
+            //caracteristicas personaje
+            JLabel Nombre32 = new JLabel(personajes.get(1).getNombre());
+            Nombre32.setBounds(60,10,200,25);
+            Nombre32.setFont(verdana(20));
+            Nombre32.setForeground(amarillo);
+            pj2.add(Nombre32);
+
+
+            JLabel ClaseTexto21 = new JLabel("Clase:");
+            ClaseTexto21.setBounds(40,40,200,20);
+            ClaseTexto21.setFont(verdana(15));
+            ClaseTexto21.setForeground(amarillo);
+            pj2.add(ClaseTexto21);
+
+            JLabel ClaseNumero32 = new JLabel(personajes.get(1).getClase());
+            ClaseNumero32.setBounds(90,40,200,20);
+            ClaseNumero32.setFont(verdana(15));
+            ClaseNumero32.setForeground(amarillo);
+            pj2.add(ClaseNumero32);
+
+            JLabel PuertasTexto32 = new JLabel("Puertas pasadas:");
+            PuertasTexto32.setBounds(25,65,200,20);
+            PuertasTexto32.setFont(verdana(15));
+            PuertasTexto32.setForeground(amarillo);
+            pj2.add(PuertasTexto32);
+
+            PartidaGuardada ayuda32 = PartidaEspecifica(personajes.get(1));
+            JLabel PuertasNumero32 = new JLabel(String.valueOf(ayuda32.ContadorComabates()));
+            PuertasNumero32.setBounds(155,65,200,20);
+            PuertasNumero32.setFont(verdana(15));
+            PuertasNumero32.setForeground(amarillo);
+            pj2.add(PuertasNumero32);
+
+            //Botones
+
+            JButton Cargar32 = new JButton("Cargar");
+            Cargar32.setBounds(230,20,110,20);
+            Cargar32.setBackground(amarillo);
+            Cargar32.setFont(verdana(20));
+            pj2.add(Cargar32);
+
+            JButton Eliminar32 = new JButton("Eliminar");
+            Eliminar32.setBounds(230,60,110,20);
+            Eliminar32.setBackground(amarillo);
+            Eliminar32.setFont(verdana(18));
+            pj2.add(Eliminar32);
+
+            Eliminar32.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    BorrarPersonajeSQL(1);
+                    CargarPersonajesJugadorSQL();
+                    GuardarPersonajesJSON();
+                    CargarPartidasJugadorSQL();
+                    GuardarPartidasJson();
+                    CargarCrearEliminarPersonaje();
+                }
+            });
+
+            Cargar32.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    Cargarpartidaenlasvariables(PartidaEspecifica(personajes.get(1)));
+                }
+            });
+
+
             //Personaje 3
             JPanel pj3 = new JPanel();
             pj3.setBounds(20,260,360,100);
             pj3.setBorder(borde1);
             pj3.setBackground(FondoTextos);
             panel.add(pj3);
+
+            //caracteristicas personaje
+            JLabel Nombre33 = new JLabel(personajes.get(2).getNombre());
+            Nombre33.setBounds(60,10,200,25);
+            Nombre33.setFont(verdana(20));
+            Nombre33.setForeground(amarillo);
+            pj3.add(Nombre33);
+
+
+            JLabel ClaseTexto33 = new JLabel("Clase:");
+            ClaseTexto33.setBounds(40,40,200,20);
+            ClaseTexto33.setFont(verdana(15));
+            ClaseTexto33.setForeground(amarillo);
+            pj3.add(ClaseTexto33);
+
+            JLabel ClaseNumero33 = new JLabel(personajes.get(2).getClase());
+            ClaseNumero33.setBounds(90,40,200,20);
+            ClaseNumero33.setFont(verdana(15));
+            ClaseNumero33.setForeground(amarillo);
+            pj3.add(ClaseNumero33);
+
+            JLabel PuertasTexto33 = new JLabel("Puertas pasadas:");
+            PuertasTexto33.setBounds(25,65,200,20);
+            PuertasTexto33.setFont(verdana(15));
+            PuertasTexto33.setForeground(amarillo);
+            pj3.add(PuertasTexto33);
+
+            PartidaGuardada ayuda33 = PartidaEspecifica(personajes.get(2));
+            JLabel PuertasNumero33 = new JLabel(String.valueOf(ayuda33.ContadorComabates()));
+            PuertasNumero33.setBounds(155,65,200,20);
+            PuertasNumero33.setFont(verdana(15));
+            PuertasNumero33.setForeground(amarillo);
+            pj3.add(PuertasNumero33);
+
+            //Botones
+
+            JButton Cargar33 = new JButton("Cargar");
+            Cargar33.setBounds(230,20,110,20);
+            Cargar33.setBackground(amarillo);
+            Cargar33.setFont(verdana(20));
+            pj3.add(Cargar33);
+
+            JButton Eliminar33 = new JButton("Eliminar");
+            Eliminar33.setBounds(230,60,110,20);
+            Eliminar33.setBackground(amarillo);
+            Eliminar33.setFont(verdana(18));
+            pj3.add(Eliminar33);
+
+            Eliminar33.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    BorrarPersonajeSQL(2);
+                    CargarPersonajesJugadorSQL();
+                    GuardarPersonajesJSON();
+                    CargarPartidasJugadorSQL();
+                    GuardarPartidasJson();
+                    CargarCrearEliminarPersonaje();
+                }
+            });
+
+            Cargar33.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    Cargarpartidaenlasvariables(PartidaEspecifica(personajes.get(2)));
+                }
+            });
+
 
 
         }else if (Npersonajes==2){
@@ -517,6 +690,73 @@ public class PartidaFinal {
             pj1.setBackground(FondoTextos);
             panel.add(pj1);
 
+            //caracteristicas personaje
+            JLabel Nombre21 = new JLabel(personajes.get(0).getNombre());
+            Nombre21.setBounds(60,10,200,25);
+            Nombre21.setFont(verdana(20));
+            Nombre21.setForeground(amarillo);
+            pj1.add(Nombre21);
+
+
+            JLabel ClaseTexto21 = new JLabel("Clase:");
+            ClaseTexto21.setBounds(40,40,200,20);
+            ClaseTexto21.setFont(verdana(15));
+            ClaseTexto21.setForeground(amarillo);
+            pj1.add(ClaseTexto21);
+
+            JLabel ClaseNumero21 = new JLabel(personajes.get(0).getClase());
+            ClaseNumero21.setBounds(90,40,200,20);
+            ClaseNumero21.setFont(verdana(15));
+            ClaseNumero21.setForeground(amarillo);
+            pj1.add(ClaseNumero21);
+
+            JLabel PuertasTexto21 = new JLabel("Puertas pasadas:");
+            PuertasTexto21.setBounds(25,65,200,20);
+            PuertasTexto21.setFont(verdana(15));
+            PuertasTexto21.setForeground(amarillo);
+            pj1.add(PuertasTexto21);
+
+            PartidaGuardada ayuda21 = PartidaEspecifica(personajes.get(0));
+            JLabel PuertasNumero21 = new JLabel(String.valueOf(ayuda21.ContadorComabates()));
+            PuertasNumero21.setBounds(155,65,200,20);
+            PuertasNumero21.setFont(verdana(15));
+            PuertasNumero21.setForeground(amarillo);
+            pj1.add(PuertasNumero21);
+
+            //Botones
+
+            JButton Cargar21 = new JButton("Cargar");
+            Cargar21.setBounds(230,20,110,20);
+            Cargar21.setBackground(amarillo);
+            Cargar21.setFont(verdana(20));
+            pj1.add(Cargar21);
+
+            JButton Eliminar21 = new JButton("Eliminar");
+            Eliminar21.setBounds(230,60,110,20);
+            Eliminar21.setBackground(amarillo);
+            Eliminar21.setFont(verdana(18));
+            pj1.add(Eliminar21);
+
+            Eliminar21.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    BorrarPersonajeSQL(0);
+                    CargarPersonajesJugadorSQL();
+                    GuardarPersonajesJSON();
+                    CargarPartidasJugadorSQL();
+                    GuardarPartidasJson();
+                    CargarCrearEliminarPersonaje();
+                }
+            });
+
+            Cargar21.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    Cargarpartidaenlasvariables(PartidaEspecifica(personajes.get(0)));
+                }
+            });
+
+
 
             //Personaje 2
             JPanel pj2 = new JPanel();
@@ -524,6 +764,74 @@ public class PartidaFinal {
             pj2.setBackground(FondoTextos);
             pj2.setBorder(borde1);
             panel.add(pj2);
+
+            //caracteristicas personaje
+            JLabel Nombre22 = new JLabel(personajes.get(1).getNombre());
+            Nombre22.setBounds(60,10,200,25);
+            Nombre22.setFont(verdana(20));
+            Nombre22.setForeground(amarillo);
+            pj2.add(Nombre22);
+
+            JLabel ClaseTexto22 = new JLabel("Clase:");
+            ClaseTexto22.setBounds(40,40,200,20);
+            ClaseTexto22.setFont(verdana(15));
+            ClaseTexto22.setForeground(amarillo);
+            pj2.add(ClaseTexto22);
+
+            JLabel ClaseNumero22 = new JLabel(personajes.get(1).getClase());
+            ClaseNumero22.setBounds(90,40,200,20);
+            ClaseNumero22.setFont(verdana(15));
+            ClaseNumero22.setForeground(amarillo);
+            pj2.add(ClaseNumero22);
+
+            JLabel PuertasTexto22 = new JLabel("Puertas pasadas:");
+            PuertasTexto22.setBounds(25,65,200,20);
+            PuertasTexto22.setFont(verdana(15));
+            PuertasTexto22.setForeground(amarillo);
+            pj2.add(PuertasTexto22);
+
+            PartidaGuardada ayuda22 = PartidaEspecifica(personajes.get(1));
+            JLabel PuertasNumero22 = new JLabel(String.valueOf(ayuda22.ContadorComabates()));
+            PuertasNumero22.setBounds(155,65,200,20);
+            PuertasNumero22.setFont(verdana(15));
+            PuertasNumero22.setForeground(amarillo);
+            pj2.add(PuertasNumero22);
+
+            //Botones
+
+            JButton Cargar22 = new JButton("Cargar");
+            Cargar22.setBounds(230,20,110,20);
+            Cargar22.setBackground(amarillo);
+            Cargar22.setFont(verdana(20));
+            pj2.add(Cargar22);
+
+            JButton Eliminar22 = new JButton("Eliminar");
+            Eliminar22.setBounds(230,60,110,20);
+            Eliminar22.setBackground(amarillo);
+            Eliminar22.setFont(verdana(18));
+            pj2.add(Eliminar22);
+
+            Eliminar22.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    BorrarPersonajeSQL(1);
+                    CargarPersonajesJugadorSQL();
+                    GuardarPersonajesJSON();
+                    CargarPartidasJugadorSQL();
+                    GuardarPartidasJson();
+                    CargarCrearEliminarPersonaje();
+                }
+            });
+
+            Cargar22.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    Cargarpartidaenlasvariables(PartidaEspecifica(personajes.get(1)));
+                }
+            });
+
+
+
 
             //Nuevo pj
             crear0 = new JButton(Reescalado(40,40,"src/main/resources/Imagenes/mas.png"));
@@ -548,9 +856,71 @@ public class PartidaFinal {
 
             //caracteristicas personaje
             JLabel Nombre11 = new JLabel(personajes.get(0).getNombre());
-            Nombre11.setBounds(10,5,100,20);
+            Nombre11.setBounds(60,10,200,25);
+            Nombre11.setFont(verdana(20));
             Nombre11.setForeground(amarillo);
             pj1.add(Nombre11);
+
+            JLabel ClaseTexto11 = new JLabel("Clase:");
+            ClaseTexto11.setBounds(40,40,200,20);
+            ClaseTexto11.setFont(verdana(15));
+            ClaseTexto11.setForeground(amarillo);
+            pj1.add(ClaseTexto11);
+
+            JLabel ClaseNumero11 = new JLabel(personajes.get(0).getClase());
+            ClaseNumero11.setBounds(90,40,200,20);
+            ClaseNumero11.setFont(verdana(15));
+            ClaseNumero11.setForeground(amarillo);
+            pj1.add(ClaseNumero11);
+
+            JLabel PuertasTexto11 = new JLabel("Puertas pasadas:");
+            PuertasTexto11.setBounds(25,65,200,20);
+            PuertasTexto11.setFont(verdana(15));
+            PuertasTexto11.setForeground(amarillo);
+            pj1.add(PuertasTexto11);
+
+            PartidaGuardada ayuda11 = PartidaEspecifica(personajes.get(0));
+            JLabel PuertasNumero11 = new JLabel(String.valueOf(ayuda11.ContadorComabates()));
+            PuertasNumero11.setBounds(155,65,200,20);
+            PuertasNumero11.setFont(verdana(15));
+            PuertasNumero11.setForeground(amarillo);
+            pj1.add(PuertasNumero11);
+
+            //Botones
+
+            JButton Cargar11 = new JButton("Cargar");
+            Cargar11.setBounds(230,20,110,20);
+            Cargar11.setBackground(amarillo);
+            Cargar11.setFont(verdana(20));
+            pj1.add(Cargar11);
+
+            JButton Eliminar11 = new JButton("Eliminar");
+            Eliminar11.setBounds(230,60,110,20);
+            Eliminar11.setBackground(amarillo);
+            Eliminar11.setFont(verdana(18));
+            pj1.add(Eliminar11);
+
+            Eliminar11.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    BorrarPersonajeSQL(0);
+                    CargarPersonajesJugadorSQL();
+                    GuardarPersonajesJSON();
+                    CargarPartidasJugadorSQL();
+                    GuardarPartidasJson();
+                    CargarCrearEliminarPersonaje();
+                }
+            });
+
+            Cargar11.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    Cargarpartidaenlasvariables(PartidaEspecifica(personajes.get(0)));
+                }
+            });
+
+
+
 
 
 
@@ -591,7 +961,6 @@ public class PartidaFinal {
         String Resistencia = "20";
         String Critico = "15";
 
-
         //Panel del centro
         JPanel centro = new JPanel();
         centro.setBounds(100,95,880,485);
@@ -616,14 +985,14 @@ public class PartidaFinal {
         JLabel NombreLabel = new JLabel("Nombre: ");
         NombreLabel.setForeground(amarillo);
         NombreLabel.setBounds(130,24,150,30);
-        NombreLabel.setFont(verdana);
+        NombreLabel.setFont(verdana(30));
         centro.add(NombreLabel);
 
         //parte para escribir el nombre
         JTextField NombrePanel = new JTextField();
-        NombrePanel.setBounds(280, 25, 400,30);
+        NombrePanel.setBounds(280, 25, 400,40);
         NombrePanel.setBorder(borde1);
-        NombrePanel.setFont(verdana);
+        NombrePanel.setFont(verdana(30));
         NombrePanel.setBackground(FondoPanel);
         NombrePanel.setForeground(amarillo);
         NombrePanel.setHorizontalAlignment(JTextField.CENTER);
@@ -793,7 +1162,7 @@ public class PartidaFinal {
             public void actionPerformed(ActionEvent e) {
                 Personaje ayuda = new Personaje(
                         NombrePanel.getText(),
-                        Clase,
+                        ClaseSeleccion.getText(),
                         Integer.parseInt(VidaMaxima),
                         Integer.parseInt(Fuerza),
                         Integer.parseInt(Resistencia),
@@ -817,6 +1186,15 @@ public class PartidaFinal {
     }
 
 
+
+
+
+
+
+
+
+
+
     // // // // // // // // //
     // Metodos Adicionales //
     // // // // // // // //
@@ -837,50 +1215,53 @@ public class PartidaFinal {
         }
         return Npj;
     }
-
-    //Cargar partidas del personaje
-    private static void SelecionarPartida(){
-        for(PartidaGuardada partida : partidas){
-            if(partida.IDpersonaje() == personaje.getID()){
-                Partida = partida;
-            }
-        }
-        Cargarpartidaenlasvariables();
-    }
-    private static void Cargarpartidaenlasvariables(){
-        if (Partida.vistoTextoPrincipio()==1){
+    private static void Cargarpartidaenlasvariables(PartidaGuardada partida){
+        if (partida.vistoTextoPrincipio()==1){
             visto_Texto_Principio = true;
         }else {
             visto_Texto_Principio = false;
         }
-        if(Partida.VistoTextoAltar()==1){
+        if(partida.VistoTextoAltar()==1){
             visto_Texto_altar = true;
         }else{
             visto_Texto_altar = false;
         }
-        if(Partida.VistoTextoHoguera()==1){
+        if(partida.VistoTextoHoguera()==1){
             visto_Texto_Hoguera =  true;
         }else{
             visto_Texto_Hoguera = false;
         }
-        if(Partida.VistoPuertas()==1){
+        if(partida.VistoPuertas()==1){
             visto_puertas = true;
         }else{
             visto_puertas = false;
         }
-        if(Partida.Bloqueo()==1){
-            bloqueo = true;
+        if(partida.Hoguera()==1){
+            hoguera = true;
         }else {
-            bloqueo = false;
+            hoguera = false;
         }
-        if(Partida.Quimera()==1){
+        if(partida.Quimera()==1){
             quimera = true;
         }else {
             quimera = false;
         }
-        cont = Partida.ContadorComabates();
+        if(partida.Altar()==1){
+            altar = true;
+        }else{
+            altar = false;
+        }
+        cont = partida.ContadorComabates();
     }
-
+    private static PartidaGuardada PartidaEspecifica(Personaje ayuda){
+        PartidaGuardada aux = null;
+        for(PartidaGuardada partida : partidas){
+            if(partida.IDpersonaje() == ayuda.getID()){
+                aux = partida;
+            }
+        }
+        return aux;
+    }
 
 
 
@@ -932,6 +1313,7 @@ public class PartidaFinal {
     //Carga las partidas desde el servidor
     private static void CargarPartidasJugadorSQL(){
         try(Connection con = DriverManager.getConnection(URLfinal)){
+            partidas.clear();
             String sql = "SELECT * From partidasguardadas pg " +
                     "join personajes pj on pg.IDpersonaje = pj.IdPersonaje " +
                     "where IDusuario = ?";
@@ -945,9 +1327,10 @@ public class PartidaFinal {
                         rs.getInt("Visto_Texto_principio"),
                         rs.getInt("Visto_Texto_Altar"),
                         rs.getInt("Visto_Texto_Hoguera"),
-                        rs.getInt("Bloqueo"),
+                        rs.getInt("Hoguera"),
                         rs.getInt("Quimera"),
-                        rs.getInt("Visto_Puertas")
+                        rs.getInt("Visto_Puertas"),
+                        rs.getInt("Altar")
                         ));
             }
         }catch (SQLException e){
@@ -961,9 +1344,6 @@ public class PartidaFinal {
             PreparedStatement pre = con.prepareStatement("DELETE FROM personajes WHERE IDpersonaje=?");
             pre.setInt(1,personajes.get(Npersonaje).getID());
             pre.executeUpdate();
-            CargarPersonajesJugadorSQL();
-            CargarPartidasJugadorSQL();
-            CargarCrearEliminarPersonaje();
         }catch (SQLException e){
             e.printStackTrace();
         }
@@ -1028,8 +1408,6 @@ public class PartidaFinal {
         }
         return encontrado;
     }
-
-
     //Fin metodos SQL /////////////////////////////////////////////////////////////////////
 
 
@@ -1110,9 +1488,8 @@ public class PartidaFinal {
         //Leer archivo
         try (FileReader fr = new FileReader(rutapartidas)) {
             Gson gson = new Gson();
-            Type LISTA = new TypeToken<ArrayList<Personaje>>() {
-            }.getType();
-            partidas = gson.fromJson(fr, LISTA);
+            Type LISTA = new TypeToken<ArrayList<PartidaGuardada>>(){}.getType();
+            partidas = gson.fromJson(fr,LISTA);
         } catch (Exception e) {
             //Si el archivo de partidas no existe saltara erro pero no quiero mostar nada
         }
