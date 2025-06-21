@@ -574,7 +574,6 @@ public class Partida {
                         switch (opcion) {
                             case 1:
                                 p1.SubirVidamaxima();
-                                p1.VidaAlMaximo();
                                 break;
                             case 2:
                                 p1.SubirFuerza();
@@ -629,7 +628,7 @@ public class Partida {
         sc.nextLine();
         switch (opcion) {
             case 1:bloqueo=true;
-                p1.Hoguera();
+
                 break;
             case 2:break;
             default:System.out.println("Opcion no encontrada");break;

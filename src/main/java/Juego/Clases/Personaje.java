@@ -270,6 +270,11 @@ public class Personaje{
         this.arma = arma;
         this.escudo = escudo;
     }
+
+
+
+
+
     //getters
     public String getNombre() {
         return nombre;
@@ -277,6 +282,10 @@ public class Personaje{
 
     public String getClase() {
         return clase;
+    }
+
+    public int getVidaAct(){
+        return vidaAct;
     }
 
     public int getVidaMax() {
@@ -313,11 +322,15 @@ public class Personaje{
         this.inventarioescudo = inventarioescudo;
     }
 
-    //Metodo para reiniciar las potis y curarte por completo en la hoguera
-    public void Hoguera(){
-        poti = 10;
-        VidaAlMaximo();
+    //Metodo para pedir el porcentaje de vida
+    public int PorcentajeVida(){
+        double respuesta  = (getVidaAct() * 100) / getVidaMax();
+        return (int) respuesta;
     }
+
+
+    //Metodo para reiniciar las potis y curarte por completo en la hoguera
+
 
     //Metodos para los drops
     private void porEscudo(Enemigo enemigo) {
@@ -602,10 +615,18 @@ public class Personaje{
         return poti;
     }
 
-    //Iguala la vida actual a la maxima
-    public void VidaAlMaximo(){
-        vidaAct = vidaMax;
+
+    public void Descansar(){
+        int descanso = (int) ((getVidaMax() * 25) / 100);
+        if((descanso+getVidaAct())>=getVidaMax()){
+            vidaAct = vidaMax;
+        }else{
+            vidaAct += descanso;
+        }
+        poti = 10;
     }
+
+
 
     //metodos para comparar dos personajes
     @Override
